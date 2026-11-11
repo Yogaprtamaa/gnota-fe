@@ -5,7 +5,6 @@ import {
   HandCoins,
   HeartHandshake,
   LayoutDashboard,
-  LogOut,
   Plus,
   ScrollText,
   ShieldCheck,
@@ -14,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { listApprovalMenunggu } from "@/mocks/approval-store";
 import { listDonasi } from "@/mocks/donasi-store";
 import { listRealisasi } from "@/mocks/realisasi-store";
@@ -201,14 +201,7 @@ export function Sidebar({
         </p>
         <ul className="space-y-0.5">
           <li>
-            <Link
-              href="/login"
-              onClick={onNavigate}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              <LogOut className="size-5 shrink-0" strokeWidth={1.9} aria-hidden />
-              Keluar
-            </Link>
+            <LogoutButton />
           </li>
         </ul>
       </nav>

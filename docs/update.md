@@ -4,6 +4,21 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-11-11 — Polish login UI: two-column layout + modern design
+- Redesign `/login` dengan dua kolom: left branding gradient (primary-900→primary-700) + accent shapes, right form di bg neutral-50.
+- Form dalam card putih dengan border + shadow; heading lebih besar; better spacing.
+- "Lanjut sebagai tamu demo" link di bawah form.
+- Mobile: satu kolom, logo + heading di atas form.
+- `pnpm build` lolos.
+
+## 2026-11-11 — Login sistem: auth context + session persistence + route guard
+- Tambah `AuthProvider` (React context) dengan `useAuth()` hook; login/logout via localStorage.
+- Login form simpan email ke context; redirect `/login` jika belum auth.
+- AppShell guard: redirect non-authenticated user ke `/login`, tampilkan loading state.
+- Logout button di sidebar via `LogoutButton` client component.
+- Hidrasi dari localStorage on mount; isLoading flag mengindikasi hydration complete.
+- `pnpm lint` 1 warning (known hydration pattern eslint-disable), `pnpm build` lolos 24 route.
+
 ## 2026-11-11 — Takedown: progres gauge dashboard → project detail fitur
 - Hapus ProjectProgress card dari dashboard (`components/dashboard/dashboard-view.tsx`); progress gauge tetap di tab Progres project detail.
 - Dashboard focus: statistik penerimaan, proyek terbaru, antrean, dan dana masuk (dark card).

@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useAuth } from "@/components/layout/auth-context";
 import {
   RoleProvider,
   useRole,
@@ -27,9 +29,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const pathname = usePathname();
   const { role, setRole } = useRole();
+  const { user, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isLoading, router]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -39,6 +50,11 @@ function Shell({ children }: { children: ReactNode }) {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
+
+  // Show nothing while loading or if not authenticated
+  if (isLoading || !user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-neutral-0">

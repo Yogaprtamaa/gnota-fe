@@ -2,10 +2,8 @@
 
 import {
   ArrowRight,
-  ArrowUpRight,
   CalendarClock,
   FolderKanban,
-  HandCoins,
   Plus,
 } from "lucide-react";
 import Link from "next/link";
@@ -70,9 +68,6 @@ export function DashboardView() {
   };
 
   const totalDonasi = donations.reduce((sum, item) => sum + item.nominal, 0);
-  const verifiedCount = donations.filter(
-    (item) => item.status !== "tercatat" && item.status !== "dikembalikan",
-  ).length;
   const pendingCount = donations.filter(
     (item) => item.status === "tercatat",
   ).length;
