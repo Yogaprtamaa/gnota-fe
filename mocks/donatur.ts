@@ -1,0 +1,58 @@
+import type { Donatur } from "@/types/domain";
+
+export const donaturSeed: Donatur[] = [
+  {
+    id: "don-01",
+    nama: "PT Sinar Abadi",
+    tipe: "lembaga",
+    kontak: "cs@sinar-abadi.example",
+    anonim: false,
+    alamat: "Jakarta Selatan",
+    catatan: "Donatur tetap program pendidikan",
+    createdAt: "2026-01-12",
+  },
+  {
+    id: "don-02",
+    nama: "Hamba Allah",
+    tipe: "perorangan",
+    kontak: "-",
+    anonim: true,
+    createdAt: "2026-02-03",
+  },
+  {
+    id: "don-03",
+    nama: "Yayasan Cahaya Nusantara",
+    tipe: "lembaga",
+    kontak: "halo@cahaya-nusantara.example",
+    anonim: false,
+    alamat: "Bandung",
+    createdAt: "2026-02-18",
+  },
+  {
+    id: "don-04",
+    nama: "Rina Kartika",
+    tipe: "perorangan",
+    kontak: "0812-0000-0001",
+    anonim: false,
+    alamat: "Yogyakarta",
+    createdAt: "2026-03-07",
+  },
+  {
+    id: "don-05",
+    nama: "Komunitas Sepeda Sehat",
+    tipe: "lembaga",
+    kontak: "admin@sepeda-sehat.example",
+    anonim: false,
+    alamat: "Surabaya",
+    catatan: "Donasi kegiatan anak asuh",
+    createdAt: "2026-04-21",
+  },
+  {
+    id: "don-06",
+    nama: "Budi Santoso",
+    tipe: "perorangan",
+    kontak: "0813-0000-0002",
+    anonim: false,
+    createdAt: "2026-05-09",
+  },
+];

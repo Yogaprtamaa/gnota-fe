@@ -4,6 +4,15 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-11-11 — Skeleton Dev B + fondasi bersama
+- Menambah dependency UI: `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react`.
+- Fondasi Dev A: `lib/utils.ts` (`cn`), `types/domain.ts`, `lib/status.ts` (label + tone per status), `mocks/donatur.ts`, `mocks/donatur-store.ts` (CRUD in-memory), `mocks/proyek.ts`, `mocks/donasi.ts`.
+- Skeleton Dev B dengan TODO: `components/ui/*` (13 file), `components/donatur/*`, `app/(auth)/login`, `app/donatur/{page,baru,[id]/ubah}`, `app/403`, `app/not-found.tsx`.
+- `ToastProvider` stub dipasang di `app/layout.tsx`.
+- `docs/handoff-dev-b.md`: struktur file, kontrak komponen, pembagian tugas, definisi selesai.
+- `split-task.md`: path disesuaikan ke `app/donatur/` dan `components/donatur/`.
+- Catatan: route dinamis `donatur/[id]/ubah` memakai `export const instant = false` karena Cache Components.
+
 ## 2026-11-11 — Update split-task ke Next.js
 - `split-task.md`: stack diganti Vite → Next.js 16 App Router + pnpm, path folder disesuaikan (`app/`, `components/`, tanpa `src/`), tambah aturan konvensi App Router dan larangan hex hardcode/package-lock.
 - Setup dianggap selesai; tugas Dev A berubah dari "setup Vite" menjadi "verifikasi setup + types/mocks".

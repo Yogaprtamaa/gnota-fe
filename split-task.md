@@ -1,6 +1,6 @@
 # Pembagian Tugas Frontend: Demo UI GN-OTA (Deadline 1 Hari)
 
-*Referensi: PRD v0.2 (`docs/PRD_Sistem_Internal_Donasi_GN-OTA (2).md`), `docs/color-palette.md`, dan `docs/design-guidelines.md`*
+*Referensi: PRD v0.2 (`docs/PRD_Sistem_Internal_Donasi_GN-OTA (2).md`), `docs/color-palette.md`, dan `docs/design-guidelines.md`. Panduan file & kontrak komponen untuk Dev B: `docs/handoff-dev-b.md`.*
 
 ## 1. Tujuan dan Scope Hari Ini
 
@@ -53,7 +53,7 @@ Titik sinkron wajib: **jam ke-1** dan **jam ke-4**.
 
 ## 4. Aturan Kerja
 
-- **Folder terpisah.** Reifan hanya menyentuh `components/ui/`, `app/(auth)/login/`, `app/donors/`, `app/not-found.tsx`. Sisanya milik Dev A (`app/(dashboard)/`, `components/layout/`, `lib/`, `mocks/`, `types/`). Jangan pakai folder `src/`.
+- **Folder terpisah.** Reifan hanya menyentuh `components/ui/`, `components/donatur/`, `app/(auth)/login/`, `app/donatur/`, `app/403/`, `app/not-found.tsx`. Sisanya milik Dev A (`app/(dashboard)/`, `components/layout/`, `lib/`, `mocks/`, `types/`). Jangan pakai folder `src/`.
 - **Konvensi Next.js App Router.** Halaman = `app/**/page.tsx`, layout = `layout.tsx`, komponen reusable di `components/`. Komponen interaktif diberi `"use client"` seperlunya; jangan menandai seluruh halaman sebagai client.
 - **Branch per task, PR kecil.** Merge ke `main` hanya lewat Dev A.
 - **Tidak ada warna hardcode.** Semua lewat token Tailwind (`text-primary-900`, `bg-neutral-50`, dst.). Jangan menambah hex di komponen.
