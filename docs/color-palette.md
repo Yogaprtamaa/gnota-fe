@@ -59,6 +59,7 @@ Turunan (*derived*) dibuat dengan mencampur warna brand dengan putih. Itu usulan
 | `neutral-50` | `#f3f3f3` | Background halaman |
 | `neutral-100` | `#e8e8e8` | Section, header tabel, divider tebal |
 | `neutral-500` | `#91999d` | Border input, teks placeholder besar, ikon nonaktif |
+| `neutral-600` | `#667077` | Teks sekunder (kontras AA di atas putih) |
 | `neutral-800` | `#444444` | Teks body |
 | `neutral-900` | `#464646` | Ikon sosial, footer gelap |
 
@@ -96,6 +97,7 @@ Website tidak menampilkan warna status, jadi nilai ini murni usulan dan perlu pe
   --color-neutral-50:  #f3f3f3;
   --color-neutral-100: #e8e8e8;
   --color-neutral-500: #91999d;
+  --color-neutral-600: #667077;
   --color-neutral-800: #444444;
   --color-neutral-900: #464646;
 
@@ -128,7 +130,7 @@ theme: {
       primary: { 50: "#eef3f9", 100: "#d8e5f1", 500: "#286caf", 700: "#184c84", 900: "#104470" },
       sky:     { 50: "#eff7fc", 100: "#dff0fa", 200: "#bfe0f4", 400: "#5fb2e4" },
       accent:  { 400: "#f8c040" },
-      neutral: { 0: "#ffffff", 50: "#f3f3f3", 100: "#e8e8e8", 500: "#91999d", 800: "#444444", 900: "#464646" },
+      neutral: { 0: "#ffffff", 50: "#f3f3f3", 100: "#e8e8e8", 500: "#91999d", 600: "#667077", 800: "#444444", 900: "#464646" },
     },
   },
 }

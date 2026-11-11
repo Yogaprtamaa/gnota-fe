@@ -1,38 +1,50 @@
-// components/ui/Input.tsx
-import React from 'react';
+"use client";
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+import { useId, type ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+export type InputProps = ComponentProps<"input"> & {
   label?: string;
   error?: string;
   helperText?: string;
-}
+};
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, className = '', ...props }, ref) => {
-    return (
-      <div className="w-full space-y-1">
-        {label && (
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-900,#104470)]">
-            {label}
-          </label>
+export function Input({
+  label,
+  error,
+  helperText,
+  className,
+  id,
+  ...props
+}: InputProps) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+
+  return (
+    <div className="w-full space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block text-sm font-medium text-primary-900"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        className={cn(
+          "h-11 w-full rounded-xl border bg-neutral-0 px-3 text-sm text-neutral-800 transition-colors placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-neutral-50",
+          error ? "border-danger" : "border-neutral-500 hover:border-primary-500",
+          className,
         )}
-        <input
-          ref={ref}
-          className={`w-full px-3 py-2 text-sm bg-white border rounded transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-sky-400,#5fb2e4)] focus:ring-offset-1 ${
-            error
-              ? 'border-[var(--color-danger,#c0392b)]'
-              : 'border-[var(--color-neutral-500,#91999d)] hover:border-[var(--color-primary-500,#286caf)]'
-          } ${className}`}
-          {...props}
-        />
-        {error ? (
-          <p className="text-xs text-[var(--color-danger,#c0392b)]">{error}</p>
-        ) : helperText ? (
-          <p className="text-xs text-[var(--color-neutral-500,#91999d)]">{helperText}</p>
-        ) : null}
-      </div>
-    );
-  }
-);
-
-Input.displayName = 'Input';
+        {...props}
+      />
+      {error ? (
+        <p className="text-xs text-danger">{error}</p>
+      ) : helperText ? (
+        <p className="text-xs text-neutral-600">{helperText}</p>
+      ) : null}
+    </div>
+  );
+}

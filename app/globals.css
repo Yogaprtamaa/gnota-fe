@@ -23,6 +23,7 @@
   --color-neutral-50: #f3f3f3;
   --color-neutral-100: #e8e8e8;
   --color-neutral-500: #91999d;
+  --color-neutral-600: #667077;
   --color-neutral-800: #444444;
   --color-neutral-900: #464646;
 
@@ -33,6 +34,10 @@
   --color-info: #286caf;
 
   /* Typography */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
   --font-heading: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", "Noto Sans", sans-serif;

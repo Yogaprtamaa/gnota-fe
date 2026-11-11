@@ -1,4 +1,6 @@
 import type {
+  ApprovalStatus,
+  ApprovalType,
   BadgeTone,
   DonationStatus,
   FundClass,
@@ -59,4 +61,30 @@ export const fundClassMeta: Record<FundClass, StatusMeta> = {
   terikat: { label: "Terikat", tone: "info" },
   tidak_terikat: { label: "Tidak Terikat", tone: "neutral" },
   dana_abadi: { label: "Dana Abadi", tone: "warning" },
+};
+
+export const approvalStatusMeta: Record<ApprovalStatus, StatusMeta> = {
+  menunggu: { label: "Menunggu", tone: "warning" },
+  disetujui: { label: "Disetujui", tone: "success" },
+  ditolak: { label: "Ditolak", tone: "danger" },
+  revisi: { label: "Perlu Revisi", tone: "warning" },
+};
+
+export const approvalTypeLabel: Record<ApprovalType, string> = {
+  proyek: "Proyek baru",
+  perubahan_proyek: "Perubahan proyek",
+  anggaran: "Anggaran",
+  alokasi: "Alokasi dana",
+  realisasi: "Realisasi",
+  laporan: "Laporan",
+  penutupan: "Penutupan proyek",
+  relawan: "Kebutuhan relawan",
+};
+
+export const roleDescription: Record<Role, string> = {
+  administrator: "Kelola pengguna, proyek, dan data dasar. Tidak menulis data dana.",
+  pengurus: "Menyetujui pengajuan, menugaskan PIC, dan menutup proyek.",
+  pelaksana: "Memperbarui progres dan mengunggah laporan proyek yang ditugaskan.",
+  keuangan: "Mencatat penerimaan, memverifikasi realisasi, dan menutup periode.",
+  auditor: "Akses baca dan ekspor audit tanpa hak mengubah data.",
 };
