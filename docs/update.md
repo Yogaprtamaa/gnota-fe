@@ -1,8 +1,22 @@
 # Update Log — GN-OTA
 
-Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENTS.md`](./AGENTS.md).
+Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENTS.md`](../AGENTS.md).
 
 ---
+
+## 2026-11-11 — Update split-task ke Next.js
+- `split-task.md`: stack diganti Vite → Next.js 16 App Router + pnpm, path folder disesuaikan (`app/`, `components/`, tanpa `src/`), tambah aturan konvensi App Router dan larangan hex hardcode/package-lock.
+- Setup dianggap selesai; tugas Dev A berubah dari "setup Vite" menjadi "verifikasi setup + types/mocks".
+- Checklist demo ditambah `pnpm lint` / `pnpm build` dan uji 360px.
+
+## 2026-11-11 — Scaffold Next.js + Tailwind
+- Setup Next.js 16 (App Router, TypeScript, Turbopack) dan Tailwind CSS 4 memakai pnpm.
+- `app/globals.css`: token warna dari `color-palette.md` dipasang via `@theme`, plus base style (heading, link, focus ring, selection).
+- `app/layout.tsx`: font heading Instrument Sans via `next/font`, `lang="id"`, metadata GN-OTA.
+- `app/page.tsx`: halaman placeholder bertoken brand, bukan template default.
+- `package.json`: nama proyek jadi `gnota-fe`, `packageManager` pnpm.
+- Aturan kerja dipindah ke `AGENTS.md` root (sekaligus menyimpan catatan Next.js bawaan); `docs/AGENTS.md` dihapus.
+- Di-commit dan di-push bersama update `split-task.md`.
 
 ## 2026-11-11 — Push awal ke GitHub
 - Menghubungkan repo lokal ke `GNOTA-DONATION/gnota-fe` via SSH (remote HTTPS tidak bisa diakses tanpa kredensial).
