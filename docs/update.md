@@ -4,6 +4,46 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-11-12 — Login UI redesign: modern centered card dengan wording admin pengelola
+- Redesign login page sesuai design reference Ebolt: centered white card (rounded-3xl) di atas gradient sky-200→sky-300.
+- Header: icon login (lightning bolt) dalam sky-50 circle, title "Masuk ke Sistem", subtitle "Platform pengelolaan donasi dan proyek untuk yayasan. Akses dashboard dengan aman."
+- Form: email + password input dengan gray-200 border, password toggle visibility button, forgot password link ("Lupa kata sandi?") align kanan.
+- Button: "Masuk" dengan gray-800 bg, rounded-xl, loading text "Sedang masuk...".
+- Divider: "atau masuk dengan" dengan social login buttons (Google, Facebook, Apple) dalam minimal border circles.
+- Logo GN-OTA di top-left fixed position.
+- Form validation: pesan error bahasa Indonesia (Email harus diisi, Format email tidak valid, Kata sandi harus diisi, Email tidak ditemukan, Kata sandi salah).
+- Toast welcome message: "Selamat datang, [Nama Role]!".
+- Responsive: single column mobile & desktop, card max-w-md center.
+- File berubah: `app/(auth)/login/page.tsx`, `components/auth/login-form.tsx`.
+- Decorative blur circles di background (fixed), tidak ada left/right split layout lagi.
+
+## 2026-11-11 — Final login UI: professional two-column design + color palette
+- Login page redesign sesuai color palette GN-OTA: primary-900/700/500 navy-blue, sky-400 accent, neutral grays.
+- Left: white form panel dengan primary-500 button, neutral input border.
+- Right: dark gradient (primary-900→primary-700) dengan decorative blur, stats grid, status indicator.
+- Form clean: email, password, remember me, forgot password link.
+- Hilangkan demo accounts section dan guest access link (hanya form).
+- Responsive: mobile single column, desktop two column.
+- All 24 routes pass build. Profesional untuk corporate/NGO.
+
+## 2026-11-11 — Premium login UI: clean, modern, professional
+- Redesign login page dengan desain premium: left white form panel, right dark gradient showcase.
+- Form: large heading "Masuk", input email/password, remember me + forgot password.
+- Demo accounts buttons: 5 akun siap pakai (Admin, Keuangan, Pengurus, Pelaksana, Auditor). Click autofill credentials.
+- Right side: dark gradient (neutral-900 to primary-950) + grid pattern overlay, decorative blur circles, content showcase.
+- Password: "password" untuk semua akun demo.
+- Quick guest access via "Lanjut sebagai tamu demo".
+- Responsive: mobile single column, desktop two column.
+- `pnpm build` lolos 24 route, premium UI siap pakai.
+
+## 2026-11-11 — Login UI redesign: Arcana-style geometric + demo accounts
+- Redesign login page: left form panel (white), right dark showcase dengan geometric triangles + diagonal accent.
+- Add 5 demo accounts dengan role masing-masing: admin@, keuangan@, pengurus@, pelaksana@, auditor@gnota.or.id (semua password: "password").
+- Form validasi akun demo dan role mapping; localStorage simpan role juga.
+- Akun credentials ditampilkan di bawah form untuk kemudahan.
+- "Remember me" checkbox + "Forgot password" link.
+- `pnpm build` lolos 24 route.
+
 ## 2026-11-11 — Polish login UI: two-column layout + modern design
 - Redesign `/login` dengan dua kolom: left branding gradient (primary-900→primary-700) + accent shapes, right form di bg neutral-50.
 - Form dalam card putih dengan border + shadow; heading lebih besar; better spacing.

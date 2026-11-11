@@ -1,82 +1,62 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 
-export const metadata = { title: "Masuk" };
+export const metadata = { title: "Masuk — GN-OTA" };
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-full flex-1 lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-gradient-to-br from-primary-900 to-primary-700 p-10 text-white relative lg:flex overflow-hidden">
-        {/* Gradient accent circles */}
-        <div className="pointer-events-none absolute -right-32 -top-32 size-72 rounded-full bg-primary-700/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 size-96 rounded-full bg-accent-400/10 blur-3xl" />
-        
-        <div className="relative z-10 flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded bg-accent-400 text-xs font-bold tracking-wide text-primary-900">
-            OTA
-          </span>
-          <div>
-            <p className="font-heading text-lg font-semibold leading-tight">
-              GN-OTA
-            </p>
-            <p className="text-xs text-sky-200">Sistem Internal Donasi</p>
-          </div>
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-200 to-sky-300 p-4">
+      {/* Logo */}
+      <Link href="/" className="absolute top-8 left-8 inline-flex items-center gap-2">
+        <div className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center">
+          <span className="font-black text-white text-sm">G</span>
         </div>
+        <span className="font-bold text-gray-800">GN-OTA</span>
+      </Link>
 
-        <div className="relative z-10 max-w-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-300">
-            Pengelolaan donasi dan proyek
-          </p>
-          <h1 className="mt-5 font-heading text-4xl font-bold leading-tight">
-            Satu tempat untuk donatur, donasi, dan proyek yayasan.
-          </h1>
-          <p className="mt-5 text-base leading-relaxed text-sky-100">
-            Pencatatan donasi, klasifikasi dana, dan pemantauan proyek dengan peran yang terpisah.
-          </p>
-        </div>
-
-        <p className="relative z-10 text-xs text-sky-300">
-          Demo internal — seluruh data fiktif.
-        </p>
-      </section>
-
-      <section className="flex flex-1 flex-col items-center justify-center bg-neutral-50 px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-primary-700 text-xs font-bold tracking-wide text-accent-400">
-              OTA
-            </span>
-            <div>
-              <p className="font-heading text-base font-bold leading-tight text-primary-900">
-                GN-OTA
-              </p>
-              <p className="text-xs text-neutral-600">Sistem Internal Donasi</p>
+      {/* Main Card */}
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10">
+          {/* Header Icon */}
+          <div className="flex justify-center mb-8">
+            <div className="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center">
+              <svg
+                className="w-7 h-7 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
+              </svg>
             </div>
           </div>
 
-          <div className="mb-8">
-            <h1 className="font-heading text-3xl font-bold text-primary-900">
-              Masuk
-            </h1>
-            <p className="mt-2 text-sm text-neutral-700">
-              Masuk dengan akun internal yang diberikan Administrator.
-            </p>
-          </div>
+          {/* Heading */}
+          <h1 className="text-2xl font-bold text-center text-gray-800 mb-3">
+            Masuk ke Sistem
+          </h1>
+          <p className="text-center text-gray-500 text-sm mb-8 leading-relaxed">
+            Platform pengelolaan donasi dan proyek untuk yayasan. Akses dashboard dengan aman.
+          </p>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-neutral-100">
-            <LoginForm />
-          </div>
+          {/* Form */}
+          <LoginForm />
 
-          <div className="mt-8 text-center">
-            <p className="text-xs text-neutral-600">
-              Atau{" "}
-              <Link href="/dashboard" className="font-medium text-primary-600 hover:text-primary-700">
-                lanjut sebagai tamu demo
-              </Link>
-            </p>
-          </div>
+         
+
+          {/* Social Login */}
+         
         </div>
-      </section>
+      </div>
+
+      {/* Decorative Elements */}
+      <div className="fixed top-0 right-0 w-96 h-96 bg-sky-300/20 rounded-full blur-3xl -z-10" />
+      <div className="fixed bottom-0 left-0 w-96 h-96 bg-white/20 rounded-full blur-3xl -z-10" />
     </main>
   );
 }

@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
 
 type AuthContextType = {
   user: { email: string; role: string } | null;
-  login: (email: string) => void;
+  login: (email: string, role: string) => void;
   logout: () => void;
   isLoading: boolean;
 };
@@ -29,8 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = (email: string) => {
-    const userData = { email, role: "administrator" };
+  const login = (email: string, role: string) => {
+    const userData = { email, role };
     setUser(userData);
     localStorage.setItem("gnota_user", JSON.stringify(userData));
   };
