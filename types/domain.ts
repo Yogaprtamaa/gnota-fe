@@ -1,9 +1,5 @@
 export type Role =
-  | "administrator"
-  | "pengurus"
-  | "pelaksana"
-  | "keuangan"
-  | "auditor";
+  "administrator" | "pengurus" | "pelaksana" | "keuangan" | "auditor";
 
 export type DonorType = "perorangan" | "lembaga";
 
@@ -152,10 +148,18 @@ export interface Alokasi {
   dibuatOleh: string;
 }
 
+export interface AlokasiItem {
+  id: string;
+  alokasiId: string;
+  anggaranItemId: string;
+  nominal: number;
+}
+
 export interface Realisasi {
   id: string;
   proyekId: string;
   anggaranItemId?: string;
+  alokasiItemId?: string;
   tanggal: string;
   nominal: number;
   kategori: string;

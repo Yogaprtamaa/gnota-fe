@@ -5,6 +5,7 @@ const seed: Realisasi[] = [
     id: "rlz-01",
     proyekId: "prj-01",
     anggaranItemId: "bgt-01",
+    alokasiItemId: "ali-01",
     tanggal: "2026-11-08",
     nominal: 12_000_000,
     kategori: "Pendidikan",
@@ -18,6 +19,7 @@ const seed: Realisasi[] = [
     id: "rlz-02",
     proyekId: "prj-01",
     anggaranItemId: "bgt-02",
+    alokasiItemId: "ali-02",
     tanggal: "2026-10-12",
     nominal: 18_000_000,
     kategori: "Pendidikan",
@@ -48,6 +50,7 @@ const seed: Realisasi[] = [
     id: "rlz-04",
     proyekId: "prj-01",
     anggaranItemId: "bgt-03",
+    alokasiItemId: "ali-03",
     tanggal: "2026-11-02",
     nominal: 6_000_000,
     kategori: "Pendampingan",
@@ -73,7 +76,11 @@ export function listRealisasi(proyekId?: string): Realisasi[] {
 export function createRealisasi(
   input: Omit<Realisasi, "id" | "status">,
 ): Realisasi {
-  const item: Realisasi = { ...input, id: `rlz-${crypto.randomUUID().slice(0, 8)}`, status: "diusulkan" };
+  const item: Realisasi = {
+    ...input,
+    id: `rlz-${crypto.randomUUID().slice(0, 8)}`,
+    status: "diusulkan",
+  };
   realisasiData = [item, ...realisasiData];
   return item;
 }
@@ -85,9 +92,7 @@ export function setStatusRealisasi(
   catatanVerifikasi?: string,
 ): void {
   realisasiData = realisasiData.map((item) =>
-    item.id === id
-      ? { ...item, status, verifikator, catatanVerifikasi }
-      : item,
+    item.id === id ? { ...item, status, verifikator, catatanVerifikasi } : item,
   );
 }
 

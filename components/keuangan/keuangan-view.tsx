@@ -21,6 +21,8 @@ import {
   fundClasses,
   donasiSisa,
   ringkasanDana,
+  sisaAnggaranItem,
+  totalKomitmenAnggaran,
 } from "@/lib/keuangan";
 import { can } from "@/lib/permissions";
 import {
@@ -28,11 +30,13 @@ import {
   fundClassMeta,
   realizationStatusMeta,
 } from "@/lib/status";
+import { createAlokasiItem, listAlokasiItem } from "@/mocks/alokasi-item-store";
 import {
   createAlokasi,
   listAlokasi,
   setStatusAlokasi,
 } from "@/mocks/alokasi-store";
+import { listAnggaran, totalAnggaran } from "@/mocks/anggaran";
 import { createApproval, listApproval } from "@/mocks/approval-store";
 import { logAudit } from "@/mocks/audit-store";
 import { listDonasi } from "@/mocks/donasi-store";
@@ -44,10 +48,7 @@ import {
   tandaiSelisih,
 } from "@/mocks/periode-bank-store";
 import { listProyek } from "@/mocks/proyek-store";
-import {
-  listRealisasi,
-  setStatusRealisasi,
-} from "@/mocks/realisasi-store";
+import { listRealisasi, setStatusRealisasi } from "@/mocks/realisasi-store";
 import type { FundClass } from "@/types/domain";
 
 export function KeuanganView() {
@@ -140,7 +141,9 @@ export function KeuanganView() {
 
   const closePeriod = (id: string) => {
     const unmatched = bank.filter((item) => item.status !== "cocok").length;
-    const pending = realisasi.filter((item) => item.status === "diusulkan").length;
+    const pending = realisasi.filter(
+      (item) => item.status === "diusulkan",
+    ).length;
     if (unmatched > 0 || pending > 0) {
       toast(
         `Tidak dapat menutup periode: ${unmatched} baris bank belum cocok, ${pending} realisasi menunggu verifikasi.`,
@@ -203,7 +206,10 @@ export function KeuanganView() {
       </div>
 
       {filteredLedger.length === 0 ? (
-        <EmptyState title="Belum ada mutasi" description="Ubah filter periode atau klasifikasi." />
+        <EmptyState
+          title="Belum ada mutasi"
+          description="Ubah filter periode atau klasifikasi."
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-neutral-100">
           <table className="w-full min-w-[760px] text-sm">
@@ -228,7 +234,10 @@ export function KeuanganView() {
                     <p>{entry.keterangan}</p>
                     {entry.proyekId ? (
                       <p className="text-xs text-neutral-600">
-                        {proyek.find((item) => item.id === entry.proyekId)?.judul}
+                        {
+                          proyek.find((item) => item.id === entry.proyekId)
+                            ?.judul
+                        }
                       </p>
                     ) : null}
                   </td>
@@ -274,7 +283,11 @@ export function KeuanganView() {
           disetujui Pengurus.
         </p>
         {can.manageFinance(role) ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("alokasi")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setModal("alokasi")}
+          >
             <Plus className="size-4" aria-hidden />
             Ajukan alokasi
           </Button>
@@ -293,6 +306,15 @@ export function KeuanganView() {
             const meta = approval
               ? approvalStatusMeta[approval.status]
               : { label: item.status, tone: "neutral" as const };
+            const rabItems = listAlokasiItem()
+              .filter((row) => row.alokasiId === item.id)
+              .map(
+                (row) =>
+                  listAnggaran().find(
+                    (anggaran) => anggaran.id === row.anggaranItemId,
+                  )?.uraian,
+              )
+              .filter(Boolean);
             return (
               <li
                 key={item.id}
@@ -308,6 +330,12 @@ export function KeuanganView() {
                   </div>
                   <p className="mt-1 text-xs text-neutral-600">
                     {formatTanggal(item.tanggal)} · diajukan {item.dibuatOleh}
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    RAB:{" "}
+                    {rabItems.length > 0
+                      ? rabItems.join(", ")
+                      : "belum ditautkan"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -383,17 +411,24 @@ export function KeuanganView() {
               item.status === "diusulkan" &&
               item.pencatat === actor.nama;
             return (
-              <li key={item.id} className="rounded-2xl border border-neutral-100 p-4">
+              <li
+                key={item.id}
+                className="rounded-2xl border border-neutral-100 p-4"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-primary-900">{item.uraian}</p>
+                      <p className="font-medium text-primary-900">
+                        {item.uraian}
+                      </p>
                       <Badge tone={meta.tone}>{meta.label}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-neutral-600">
                       {target?.judul} · {formatTanggal(item.tanggal)} · pencatat{" "}
                       {item.pencatat}
-                      {item.verifikator ? ` · verifikator ${item.verifikator}` : ""}
+                      {item.verifikator
+                        ? ` · verifikator ${item.verifikator}`
+                        : ""}
                     </p>
                     <p className="mt-1 text-xs text-neutral-600">
                       Bukti {item.buktiNama}
@@ -445,7 +480,10 @@ export function KeuanganView() {
                               "Lengkapi bukti pendukung.",
                             );
                             refresh();
-                            toast("Realisasi dikembalikan untuk perbaikan.", "info");
+                            toast(
+                              "Realisasi dikembalikan untuk perbaikan.",
+                              "info",
+                            );
                           }}
                         >
                           Minta perbaikan
@@ -465,7 +503,10 @@ export function KeuanganView() {
   const rekonsiliasiTab = (
     <div className="space-y-3">
       {bankBelum.length > 0 ? (
-        <Alert tone="warning" title={`${bankBelum.length} baris bank belum cocok`}>
+        <Alert
+          tone="warning"
+          title={`${bankBelum.length} baris bank belum cocok`}
+        >
           Cocokkan mutasi bank dengan donasi tercatat sebelum menutup periode.
         </Alert>
       ) : (
@@ -540,7 +581,9 @@ export function KeuanganView() {
                   ) : (
                     <p className="text-right text-xs text-neutral-600">
                       {item.donasiId
-                        ? donations.find((row) => row.id === item.donasiId)?.id.toUpperCase()
+                        ? donations
+                            .find((row) => row.id === item.donasiId)
+                            ?.id.toUpperCase()
                         : "—"}
                     </p>
                   )}
@@ -573,7 +616,11 @@ export function KeuanganView() {
           </div>
           {can.closePeriod(role) ? (
             item.status === "terbuka" ? (
-              <Button size="sm" variant="secondary" onClick={() => closePeriod(item.id)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => closePeriod(item.id)}
+              >
                 <Lock className="size-4" aria-hidden />
                 Tutup periode
               </Button>
@@ -686,13 +733,25 @@ export function KeuanganView() {
         donations={donations}
         proyekOptions={proyekOptions}
         error={alokasiError}
-        onSave={(input) => {
+        onSave={({ anggaranItemId, ...input }) => {
           const created = createAlokasi({ ...input, dibuatOleh: actor.nama });
+          const anggaranItem = anggaranItemId
+            ? listAnggaran().find((item) => item.id === anggaranItemId)
+            : undefined;
+          if (anggaranItemId) {
+            createAlokasiItem({
+              alokasiId: created.id,
+              anggaranItemId,
+              nominal: input.nominal,
+            });
+          }
           createApproval({
             tipe: "alokasi",
             objekId: created.id,
             judul: `Alokasi ${input.donasiId.toUpperCase()}`,
-            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")} ke proyek.`,
+            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")} ke proyek${
+              anggaranItem ? ` untuk RAB ${anggaranItem.uraian}` : ""
+            }.`,
             pemohon: actor.nama,
           });
           logAudit({
@@ -701,7 +760,9 @@ export function KeuanganView() {
             aksi: "Mengajukan alokasi",
             entitas: "Alokasi",
             entitasId: created.id,
-            detail: `Donasi ${input.donasiId} ke ${input.proyekId}.`,
+            detail: `Donasi ${input.donasiId} ke ${input.proyekId}${
+              anggaranItem ? ` untuk RAB ${anggaranItem.uraian}` : ""
+            }.`,
           });
           setAlokasiError("");
           setModal(null);
@@ -754,8 +815,14 @@ function AlokasiModal({
     donasiId: string;
     proyekId: string;
     nominal: number;
+    anggaranItemId: string;
   }) => void;
-  donations: { id: string; nominal: number; status: string }[];
+  donations: {
+    id: string;
+    nominal: number;
+    status: string;
+    klasifikasi: FundClass;
+  }[];
   proyekOptions: { id: string; judul: string }[];
   error?: string;
 }) {
@@ -763,13 +830,30 @@ function AlokasiModal({
     (item) =>
       item.status !== "tercatat" &&
       item.status !== "dikembalikan" &&
+      item.klasifikasi !== "dana_abadi" &&
       donasiSisa(item.id) > 0,
   );
   const [donasiId, setDonasiId] = useState(available[0]?.id ?? "");
   const [proyekId, setProyekId] = useState(proyekOptions[0]?.id ?? "");
+  const anggaranItems = listAnggaran(proyekId);
+  const [anggaranItemId, setAnggaranItemId] = useState(
+    anggaranItems[0]?.id ?? "",
+  );
   const [nominal, setNominal] = useState("");
   const [localError, setLocalError] = useState("");
   const sisa = donasiId ? donasiSisa(donasiId) : 0;
+  const sisaRab = anggaranItemId ? sisaAnggaranItem(anggaranItemId) : 0;
+  const selectedRab = anggaranItems.find((item) => item.id === anggaranItemId);
+  const danaSiapAlokasi = available.reduce(
+    (sum, item) => sum + donasiSisa(item.id),
+    0,
+  );
+  const totalRabProyek = totalAnggaran(proyekId);
+  const komitmenRab = anggaranItems.reduce(
+    (sum, item) => sum + totalKomitmenAnggaran(item.id),
+    0,
+  );
+  const gapRab = Math.max(totalRabProyek - komitmenRab, 0);
 
   return (
     <Modal
@@ -779,6 +863,32 @@ function AlokasiModal({
       description="Hanya donasi terverifikasi dengan saldo tersisa yang dapat dialokasikan."
     >
       <div className="space-y-3">
+        <div className="grid gap-2 sm:grid-cols-3">
+          <div className="rounded-xl bg-neutral-50 p-3">
+            <p className="text-xs text-neutral-600">Dana siap alokasi</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-primary-900">
+              {formatRupiah(danaSiapAlokasi)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-neutral-50 p-3">
+            <p className="text-xs text-neutral-600">Total RAB proyek</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-primary-900">
+              {formatRupiah(totalRabProyek)}
+            </p>
+          </div>
+          <div
+            className={
+              gapRab > 0
+                ? "rounded-xl bg-warning/5 p-3"
+                : "rounded-xl bg-success/5 p-3"
+            }
+          >
+            <p className="text-xs text-neutral-600">Gap pendanaan</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-primary-900">
+              {gapRab > 0 ? formatRupiah(gapRab) : "Tertutup"}
+            </p>
+          </div>
+        </div>
         <Select
           label="Donasi"
           value={donasiId}
@@ -799,7 +909,12 @@ function AlokasiModal({
         <Select
           label="Proyek"
           value={proyekId}
-          onChange={(event) => setProyekId(event.target.value)}
+          onChange={(event) => {
+            const nextProyekId = event.target.value;
+            setProyekId(nextProyekId);
+            setAnggaranItemId(listAnggaran(nextProyekId)[0]?.id ?? "");
+            setNominal("");
+          }}
         >
           {proyekOptions.map((item) => (
             <option key={item.id} value={item.id}>
@@ -807,13 +922,44 @@ function AlokasiModal({
             </option>
           ))}
         </Select>
+        {anggaranItems.length > 0 ? (
+          <div className="space-y-1.5">
+            <Select
+              label="Item RAB"
+              value={anggaranItemId}
+              onChange={(event) => {
+                setAnggaranItemId(event.target.value);
+                setNominal("");
+              }}
+            >
+              {anggaranItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.kategori} — {item.uraian} · sisa{" "}
+                  {formatRupiah(sisaAnggaranItem(item.id))}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-neutral-600">
+              Alokasi akan dicatat sebagai sumber dana untuk item RAB ini.
+            </p>
+          </div>
+        ) : (
+          <Alert tone="info" title="Proyek belum memiliki RAB">
+            Alokasi tetap dapat diajukan, tetapi belum bisa ditautkan ke item
+            RAB.
+          </Alert>
+        )}
         <Input
           label="Nominal (Rp)"
           type="number"
           min={0}
           value={nominal}
           onChange={(event) => setNominal(event.target.value)}
-          helperText={`Sisa donasi: ${formatRupiah(sisa)}`}
+          helperText={
+            selectedRab
+              ? `Sisa donasi: ${formatRupiah(sisa)} · sisa RAB ${selectedRab.uraian}: ${formatRupiah(sisaRab)}`
+              : `Sisa donasi: ${formatRupiah(sisa)}`
+          }
           error={error || localError}
         />
         <div className="flex justify-end gap-2">
@@ -831,7 +977,20 @@ function AlokasiModal({
                 setLocalError("Nominal melebihi sisa donasi.");
                 return;
               }
-              onSave({ donasiId, proyekId, nominal: value });
+              if (anggaranItems.length > 0 && !anggaranItemId) {
+                setLocalError("Pilih item RAB tujuan alokasi.");
+                return;
+              }
+              if (anggaranItemId && value > sisaRab) {
+                setLocalError("Nominal melebihi sisa item RAB.");
+                return;
+              }
+              onSave({
+                donasiId,
+                proyekId,
+                nominal: value,
+                anggaranItemId,
+              });
               setLocalError("");
               setNominal("");
             }}
@@ -875,9 +1034,7 @@ function BankModal({
       onClose={onClose}
       title="Cocokkan mutasi bank"
       description={
-        bank
-          ? `${bank.keterangan} · ${formatRupiah(bank.nominal)}`
-          : undefined
+        bank ? `${bank.keterangan} · ${formatRupiah(bank.nominal)}` : undefined
       }
     >
       <div className="space-y-3">

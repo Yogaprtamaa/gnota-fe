@@ -4,6 +4,19 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-11-12 — Ketertelusuran dana: sumber dana RAB, gap pendanaan, dan laporan donatur
+- Tambah relasi `AlokasiItem` (alokasi donasi → item RAB) dan `Realisasi.alokasiItemId` agar realisasi bisa ditelusuri sampai donatur.
+- RAB proyek kini menampilkan sumber dana per item (donatur, klasifikasi, status alokasi, nominal/terealisasi/sisa) serta ringkasan Total RAB, Dana disetujui, Komitmen dana, dan Gap pendanaan; tabel item punya kolom Gap.
+- Modal alokasi di `/keuangan` kini memilih item RAB tujuan, menampilkan dana siap alokasi, total RAB proyek, dan gap sebelum diajukan.
+- Tab Donasi di detail proyek kini menampilkan sumber dana terhubung (donatur → alokasi → item RAB), master donasi siap dialokasikan dengan sisa saldo, dan aksi “Tautkan dana” bagi Keuangan untuk membuat alokasi langsung dari proyek. Aksi yang sama juga tersedia di tab Anggaran agar gap bisa langsung ditutup dari master donasi.
+- Modal realisasi proyek memilih sumber dana/RAB, memvalidasi nominal terhadap sisa sumber dana, dan menyimpan `alokasiItemId`.
+- Tambah tab “Dana donatur” di `/laporan`: rekap donasi → alokasi → item RAB → realisasi, ringkasan total/teralokasi/terealisasi/belum terealisasi, pencarian, dan ekspor CSV.
+- Perbaiki `donasiSisa` agar menghitung alokasi berdasarkan `donasiId` (sebelumnya memakai `listAlokasi(donasiId)` yang memfilter `proyekId`), sehingga sisa dana di master donasi dan modal alokasi akurat.
+- Seed realisasi `rlz-01`/`rlz-02`/`rlz-04` ditautkan ke `ali-01`/`ali-02`/`ali-03`.
+- Master donasi di `/donasi` kini menampilkan kolom sisa dana yang bisa dialokasikan.
+- File berubah: `types/domain.ts`, `mocks/alokasi-item-store.ts` (baru), `mocks/realisasi-store.ts`, `lib/keuangan.ts`, `components/proyek/proyek-detail-view.tsx`, `components/keuangan/keuangan-view.tsx`, `components/laporan/laporan-view.tsx`, `components/laporan/laporan-dana-donatur.tsx` (baru), `components/donasi/donasi-list.tsx`.
+- `pnpm build` lolos 24 route. `pnpm lint` masih gagal karena isu lama `react-hooks/set-state-in-effect` di `components/layout/auth-context.tsx` dan warning unused import di `components/auth/login-form.tsx`.
+
 ## 2026-11-12 — Login UI redesign: modern centered card dengan wording admin pengelola
 - Redesign login page sesuai design reference Ebolt: centered white card (rounded-3xl) di atas gradient sky-200→sky-300.
 - Header: icon login (lightning bolt) dalam sky-50 circle, title "Masuk ke Sistem", subtitle "Platform pengelolaan donasi dan proyek untuk yayasan. Akses dashboard dengan aman."

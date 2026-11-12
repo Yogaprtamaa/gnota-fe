@@ -17,6 +17,7 @@ import { useRole } from "@/components/layout/role-context";
 import { currentActor } from "@/lib/actor";
 import { downloadCsv } from "@/lib/csv";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { donasiSisa } from "@/lib/keuangan";
 import { can } from "@/lib/permissions";
 import { donationStatusMeta, fundClassMeta } from "@/lib/status";
 import { logAudit } from "@/mocks/audit-store";
@@ -111,6 +112,11 @@ export function DonasiList() {
     {
       header: "Nominal",
       accessor: (row) => formatRupiah(row.nominal),
+      align: "right",
+    },
+    {
+      header: "Sisa dana",
+      accessor: (row) => formatRupiah(donasiSisa(row.id)),
       align: "right",
     },
     {

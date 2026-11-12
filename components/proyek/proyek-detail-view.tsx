@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   CheckCircle2,
   FileUp,
+  Link2,
   Pencil,
   Plus,
   UserCheck,
@@ -28,28 +29,47 @@ import { useToast } from "@/components/ui/toast";
 import { currentActor } from "@/lib/actor";
 import { demoToday } from "@/lib/demo-date";
 import { formatRupiah, formatTanggal } from "@/lib/format";
-import { klasifikasiProyek } from "@/lib/keuangan";
+import {
+  donasiSisa,
+  klasifikasiProyek,
+  sisaAlokasiItem,
+  sisaAnggaranItem,
+  sumberDanaAnggaran,
+  sumberDanaDariAlokasiItem,
+  totalKomitmenAnggaran,
+  totalSumberDanaAnggaran,
+  type SumberDanaAnggaran,
+} from "@/lib/keuangan";
 import { can } from "@/lib/permissions";
 import {
   fundClassMeta,
   projectStatusMeta,
   realizationStatusMeta,
 } from "@/lib/status";
-import { listAlokasi } from "@/mocks/alokasi-store";
 import {
-  createAnggaran,
-  listAnggaran,
-  totalAnggaran,
-} from "@/mocks/anggaran";
+  createAlokasiItem,
+  listAlokasiItemByAlokasi,
+} from "@/mocks/alokasi-item-store";
+import { createAlokasi, listAlokasi } from "@/mocks/alokasi-store";
+import { createAnggaran, listAnggaran, totalAnggaran } from "@/mocks/anggaran";
 import {
   createApproval,
   decideApproval,
   listApproval,
 } from "@/mocks/approval-store";
 import { logAudit } from "@/mocks/audit-store";
-import { createDokumen, listDokumen, setStatusDokumen } from "@/mocks/dokumen-store";
+import {
+  createDokumen,
+  listDokumen,
+  setStatusDokumen,
+} from "@/mocks/dokumen-store";
 import { listDonasi } from "@/mocks/donasi-store";
-import { listPenerima, createPenerima, removePenerima } from "@/mocks/penerima-store";
+import { listDonatur } from "@/mocks/donatur-store";
+import {
+  listPenerima,
+  createPenerima,
+  removePenerima,
+} from "@/mocks/penerima-store";
 import { listProgres, createProgres } from "@/mocks/progres-store";
 import {
   getProyek,
@@ -63,17 +83,15 @@ import {
 } from "@/mocks/realisasi-store";
 import { listUsers } from "@/mocks/users-store";
 import type {
+  AnggaranItem,
   Approval,
   ApprovalStatus,
+  Donasi,
   DokumenProyek,
   ProjectStatus,
 } from "@/types/domain";
 
-const applicableStatus: ProjectStatus[] = [
-  "draft",
-  "perlu_revisi",
-  "ditolak",
-];
+const applicableStatus: ProjectStatus[] = ["draft", "perlu_revisi", "ditolak"];
 
 const progressStatuses: ProjectStatus[] = [
   "berjalan",
@@ -96,8 +114,16 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
   const actor = currentActor(role);
   const [refreshKey, setRefreshKey] = useState(0);
   const [modal, setModal] = useState<
-    "anggaran" | "realisasi" | "progres" | "penerima" | "dokumen" | "pic" | null
+    | "anggaran"
+    | "realisasi"
+    | "progres"
+    | "penerima"
+    | "dokumen"
+    | "pic"
+    | "sumberDana"
+    | null
   >(null);
+  const [sumberDanaDonasiId, setSumberDanaDonasiId] = useState("");
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(
     null,
   );
@@ -136,6 +162,35 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
   const status = projectStatusMeta[proyek.status];
   const anggaranItems = listAnggaran(proyek.id);
   const totalAnggaranItems = totalAnggaran(proyek.id);
+  const totalDanaBersumber = anggaranItems.reduce(
+    (sum, item) => sum + totalSumberDanaAnggaran(item.id),
+    0,
+  );
+  const totalKomitmen = anggaranItems.reduce(
+    (sum, item) => sum + totalKomitmenAnggaran(item.id),
+    0,
+  );
+  const gapAnggaran = Math.max(totalAnggaranItems - totalKomitmen, 0);
+  const danaSiapAlokasi = listDonasi()
+    .filter(
+      (donasi) =>
+        donasi.status !== "tercatat" &&
+        donasi.status !== "dikembalikan" &&
+        donasi.klasifikasi !== "dana_abadi",
+    )
+    .reduce((sum, donasi) => sum + donasiSisa(donasi.id), 0);
+  const sumberDanaOptions = anggaranItems.flatMap((item) =>
+    sumberDanaAnggaran(item.id)
+      .filter(
+        (sumber) => sumber.statusAlokasi === "disetujui" && sumber.sisa > 0,
+      )
+      .map((sumber) => ({
+        ...sumber,
+        anggaranItemId: item.id,
+        anggaranUraian: item.uraian,
+        anggaranKategori: item.kategori,
+      })),
+  );
   const realisasi = listRealisasi(proyek.id);
   const serapan = realisasi
     .filter((item) =>
@@ -148,11 +203,52 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
   const dokumen = listDokumen(proyek.id);
   const penerima = listPenerima(proyek.id);
   const alokasi = listAlokasi(proyek.id);
-  const donasiTerkait = listDonasi().filter((donasi) =>
-    alokasi.some(
-      (item) => item.donasiId === donasi.id && item.status === "disetujui",
-    ),
+  const donaturMap = new Map(
+    listDonatur().map((donatur) => [donatur.id, donatur]),
   );
+  const sumberDanaProyek = alokasi
+    .filter((item) => item.status !== "ditolak")
+    .flatMap((item) => {
+      const donasi = listDonasi().find((row) => row.id === item.donasiId);
+      if (!donasi) return [];
+      const donatur = donaturMap.get(donasi.donaturId);
+      const itemRab = listAlokasiItemByAlokasi(item.id).flatMap(
+        (alokasiItem) => {
+          const rab = anggaranItems.find(
+            (row) => row.id === alokasiItem.anggaranItemId,
+          );
+          return rab ? [{ ...alokasiItem, rab }] : [];
+        },
+      );
+      return [
+        {
+          alokasi: item,
+          donasi,
+          donaturNama: donatur?.anonim ? "Hamba Allah" : (donatur?.nama ?? "-"),
+          itemRab,
+        },
+      ];
+    });
+  const masterDonasi = listDonasi()
+    .filter(
+      (donasi) =>
+        donasi.status !== "tercatat" &&
+        donasi.status !== "dikembalikan" &&
+        donasi.klasifikasi !== "dana_abadi" &&
+        donasiSisa(donasi.id) > 0,
+    )
+    .map((donasi) => ({
+      donasi,
+      donaturNama: donaturMap.get(donasi.donaturId)?.anonim
+        ? "Hamba Allah"
+        : (donaturMap.get(donasi.donaturId)?.nama ?? "-"),
+      sisa: donasiSisa(donasi.id),
+      untukProyek:
+        donasi.proyekIds.includes(proyek.id) ||
+        alokasi.some(
+          (row) => row.donasiId === donasi.id && row.status !== "ditolak",
+        ),
+    }));
   const totalAlokasi = alokasi
     .filter((item) => item.status === "disetujui")
     .reduce((sum, item) => sum + item.nominal, 0);
@@ -206,22 +302,99 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
     });
     setSelectedApproval(null);
     refresh();
-    toast(`Proyek ${decisionLabel}.`, decision === "APPROVED" ? "success" : "info");
+    toast(
+      `Proyek ${decisionLabel}.`,
+      decision === "APPROVED" ? "success" : "info",
+    );
   };
 
   const budgetContent = (
     <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4">
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Total RAB
+          </p>
+          <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-primary-900">
+            {formatRupiah(totalAnggaranItems)}
+          </p>
+          <p className="text-xs text-neutral-600">
+            Pagu proyek {formatRupiah(proyek.anggaran)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4">
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Dana disetujui
+          </p>
+          <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-primary-900">
+            {formatRupiah(totalDanaBersumber)}
+          </p>
+          <p className="text-xs text-neutral-600">Sumber dana final</p>
+        </div>
+        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4">
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Komitmen dana
+          </p>
+          <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-primary-900">
+            {formatRupiah(totalKomitmen)}
+          </p>
+          <p className="text-xs text-neutral-600">Termasuk usulan</p>
+        </div>
+        <div
+          className={
+            gapAnggaran > 0
+              ? "rounded-2xl border border-warning/40 bg-warning/5 p-4"
+              : "rounded-2xl border border-success/30 bg-success/5 p-4"
+          }
+        >
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Gap pendanaan
+          </p>
+          <p className="mt-1 font-heading text-lg font-semibold tabular-nums text-primary-900">
+            {gapAnggaran > 0 ? formatRupiah(gapAnggaran) : "Tertutup"}
+          </p>
+          <p className="text-xs text-neutral-600">
+            {gapAnggaran > 0
+              ? "RAB belum sepenuhnya bersumber dana"
+              : "Seluruh RAB sudah bersumber dana"}
+          </p>
+          {gapAnggaran > 0 ? (
+            <p className="mt-0.5 text-xs text-neutral-600">
+              Dana siap alokasi (global): {formatRupiah(danaSiapAlokasi)}
+            </p>
+          ) : null}
+        </div>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-neutral-600">
           Total item: {formatRupiah(totalAnggaranItems)} dari anggaran proyek{" "}
           {formatRupiah(proyek.anggaran)}.
         </p>
-        {canBudget ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("anggaran")}>
-            <Plus className="size-4" aria-hidden />
-            Tambah item
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {can.manageFinance(role) ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setSumberDanaDonasiId(masterDonasi[0]?.donasi.id ?? "");
+                setModal("sumberDana");
+              }}
+            >
+              <Link2 className="size-4" aria-hidden />
+              Tautkan dana
+            </Button>
+          ) : null}
+          {canBudget ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setModal("anggaran")}
+            >
+              <Plus className="size-4" aria-hidden />
+              Tambah item
+            </Button>
+          ) : null}
+        </div>
       </div>
       {totalAnggaranItems > proyek.anggaran ? (
         <Alert tone="warning" title="RAB melebihi anggaran">
@@ -235,32 +408,95 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-neutral-100">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[900px] text-sm">
             <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-600">
               <tr>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Uraian</th>
+                <th className="px-4 py-3">Sumber dana</th>
                 <th className="px-4 py-3 text-right">Volume</th>
                 <th className="px-4 py-3 text-right">Harga satuan</th>
                 <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3 text-right">Gap</th>
               </tr>
             </thead>
             <tbody>
-              {anggaranItems.map((item) => (
-                <tr key={item.id} className="border-t border-neutral-100">
-                  <td className="px-4 py-3">{item.kategori}</td>
-                  <td className="px-4 py-3">{item.uraian}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">
-                    {item.volume} {item.satuan}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
-                    {formatRupiah(item.hargaSatuan)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums">
-                    {formatRupiah(item.total)}
-                  </td>
-                </tr>
-              ))}
+              {anggaranItems.map((item) => {
+                const sumber = sumberDanaAnggaran(item.id);
+                const komitmen = totalKomitmenAnggaran(item.id);
+                const gap = Math.max(item.total - komitmen, 0);
+                return (
+                  <tr
+                    key={item.id}
+                    className="border-t border-neutral-100 align-top"
+                  >
+                    <td className="px-4 py-3">{item.kategori}</td>
+                    <td className="px-4 py-3">{item.uraian}</td>
+                    <td className="px-4 py-3">
+                      {sumber.length === 0 ? (
+                        <span className="text-xs text-neutral-600">
+                          Belum ada sumber dana
+                        </span>
+                      ) : (
+                        <ul className="space-y-1.5">
+                          {sumber.map((row) => (
+                            <li key={row.alokasiItemId}>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm text-primary-900">
+                                  {row.donaturNama}
+                                </span>
+                                <Badge
+                                  tone={fundClassMeta[row.klasifikasi].tone}
+                                  size="sm"
+                                >
+                                  {fundClassMeta[row.klasifikasi].label}
+                                </Badge>
+                                <Badge
+                                  tone={
+                                    row.statusAlokasi === "disetujui"
+                                      ? "success"
+                                      : "warning"
+                                  }
+                                  size="sm"
+                                >
+                                  {row.statusAlokasi === "disetujui"
+                                    ? "Disetujui"
+                                    : "Diusulkan"}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-neutral-600">
+                                {formatRupiah(row.nominal)} · terealisasi{" "}
+                                {formatRupiah(row.realisasi)} · sisa{" "}
+                                {formatRupiah(row.sisa)}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {item.volume} {item.satuan}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {formatRupiah(item.hargaSatuan)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium tabular-nums">
+                      {formatRupiah(item.total)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {gap > 0 ? (
+                        <Badge tone="warning" size="sm">
+                          {formatRupiah(gap)}
+                        </Badge>
+                      ) : (
+                        <Badge tone="success" size="sm">
+                          Tertutup
+                        </Badge>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -279,7 +515,11 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           %).
         </p>
         {canRealize ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("realisasi")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setModal("realisasi")}
+          >
             <Plus className="size-4" aria-hidden />
             Catat realisasi
           </Button>
@@ -294,6 +534,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
         <ul className="space-y-2">
           {realisasi.map((item) => {
             const meta = realizationStatusMeta[item.status];
+            const sumber = item.alokasiItemId
+              ? sumberDanaDariAlokasiItem(item.alokasiItemId)
+              : undefined;
             return (
               <li
                 key={item.id}
@@ -312,9 +555,17 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                       {item.penerima}
                     </p>
                     <p className="mt-1 text-xs text-neutral-600">
+                      Sumber dana:{" "}
+                      {sumber
+                        ? `${sumber.donaturNama} · ${fundClassMeta[sumber.klasifikasi].label}`
+                        : "belum ditautkan ke RAB"}
+                    </p>
+                    <p className="mt-1 text-xs text-neutral-600">
                       Pencatat {item.pencatat}
-                      {item.verifikator ? ` · Verifikator ${item.verifikator}` : ""} ·{" "}
-                      {item.buktiNama}
+                      {item.verifikator
+                        ? ` · Verifikator ${item.verifikator}`
+                        : ""}{" "}
+                      · {item.buktiNama}
                     </p>
                     {item.catatanVerifikasi ? (
                       <p className="mt-2 text-xs text-neutral-800">
@@ -376,7 +627,11 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           Progres saat ini {proyek.progress ?? 0}%.
         </p>
         {canProgress ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("progres")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setModal("progres")}
+          >
             <Plus className="size-4" aria-hidden />
             Perbarui progres
           </Button>
@@ -396,7 +651,10 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       ) : (
         <ol className="space-y-3">
           {progres.map((item) => (
-            <li key={item.id} className="rounded-2xl border border-neutral-100 p-4">
+            <li
+              key={item.id}
+              className="rounded-2xl border border-neutral-100 p-4"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold tabular-nums text-primary-900">
                   {item.persen}%
@@ -410,7 +668,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
               </div>
               <p className="mt-2 text-sm text-neutral-800">{item.catatan}</p>
               {item.kendala ? (
-                <p className="mt-1 text-xs text-warning">Kendala: {item.kendala}</p>
+                <p className="mt-1 text-xs text-warning">
+                  Kendala: {item.kendala}
+                </p>
               ) : null}
             </li>
           ))}
@@ -426,14 +686,21 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           Dokumen dan laporan akhir proyek.
         </p>
         {canReport ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("dokumen")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setModal("dokumen")}
+          >
             <FileUp className="size-4" aria-hidden />
             Unggah dokumen
           </Button>
         ) : null}
       </div>
       {dokumen.length === 0 ? (
-        <EmptyState title="Belum ada dokumen" description="Unggah RAB, bukti, atau dokumentasi kegiatan." />
+        <EmptyState
+          title="Belum ada dokumen"
+          description="Unggah RAB, bukti, atau dokumentasi kegiatan."
+        />
       ) : (
         <ul className="space-y-2">
           {dokumen.map((item) => (
@@ -509,7 +776,11 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           Data penerima manfaat tidak ditampilkan di ruang publik.
         </p>
         {canEdit ? (
-          <Button size="sm" variant="secondary" onClick={() => setModal("penerima")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setModal("penerima")}
+          >
             <Plus className="size-4" aria-hidden />
             Tambah penerima
           </Button>
@@ -520,7 +791,10 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-2xl border border-neutral-100">
           {penerima.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
+            >
               <div>
                 <p className="font-medium text-primary-900">{item.nama}</p>
                 <p className="text-xs text-neutral-600">
@@ -528,7 +802,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                   {item.kontak ? ` · ${item.kontak}` : ""}
                 </p>
                 {item.catatan ? (
-                  <p className="mt-1 text-xs text-neutral-600">{item.catatan}</p>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {item.catatan}
+                  </p>
                 ) : null}
               </div>
               {canEdit ? (
@@ -560,8 +836,8 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
   );
 
   const donasiContent = (
-    <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-neutral-100 p-4">
           <p className="text-xs uppercase tracking-wide text-neutral-600">
             Dana teralokasi
@@ -569,6 +845,25 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-primary-900">
             {formatRupiah(totalAlokasi)}
           </p>
+          <p className="text-xs text-neutral-600">Alokasi disetujui</p>
+        </div>
+        <div className="rounded-2xl border border-neutral-100 p-4">
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Dana siap alokasi
+          </p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-primary-900">
+            {formatRupiah(danaSiapAlokasi)}
+          </p>
+          <p className="text-xs text-neutral-600">Saldo donasi tersedia</p>
+        </div>
+        <div className="rounded-2xl border border-neutral-100 p-4">
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            Gap pendanaan
+          </p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-primary-900">
+            {gapAnggaran > 0 ? formatRupiah(gapAnggaran) : "Tertutup"}
+          </p>
+          <p className="text-xs text-neutral-600">Dari total RAB proyek</p>
         </div>
         <div className="rounded-2xl border border-neutral-100 p-4">
           <p className="text-xs uppercase tracking-wide text-neutral-600">
@@ -581,30 +876,194 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           </p>
         </div>
       </div>
-      {donasiTerkait.length === 0 ? (
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-heading text-base font-semibold text-primary-900">
+            Sumber dana terhubung
+          </p>
+          <p className="text-xs text-neutral-600">
+            Alokasi dari master donasi ke item RAB proyek ini.
+          </p>
+        </div>
+        {can.manageFinance(role) ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setSumberDanaDonasiId(masterDonasi[0]?.donasi.id ?? "");
+              setModal("sumberDana");
+            }}
+          >
+            <Plus className="size-4" aria-hidden />
+            Tautkan dana
+          </Button>
+        ) : null}
+      </div>
+
+      {sumberDanaProyek.length === 0 ? (
         <EmptyState
-          title="Belum ada donasi teralokasi"
-          description="Alokasi dana dilakukan oleh Keuangan dan disetujui Pengurus."
+          title="Belum ada sumber dana terhubung"
+          description="Tautkan dana dari master donasi agar RAB dan realisasi bisa ditelusuri."
         />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-2xl border border-neutral-100">
-          {donasiTerkait.map((donasi) => (
-            <li key={donasi.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div>
-                <p className="font-medium text-primary-900">
-                  {donasi.id.toUpperCase()}
-                </p>
-                <p className="text-xs text-neutral-600">
-                  {formatTanggal(donasi.tanggal)} ·{" "}
-                  {fundClassMeta[donasi.klasifikasi].label}
-                </p>
-              </div>
-              <p className="font-semibold tabular-nums text-primary-900">
-                {formatRupiah(donasi.nominal)}
-              </p>
-            </li>
-          ))}
+        <ul className="space-y-2">
+          {sumberDanaProyek.map(
+            ({ alokasi: row, donasi, donaturNama, itemRab }) => (
+              <li
+                key={row.id}
+                className="rounded-2xl border border-neutral-100 p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-medium text-primary-900">
+                        {donaturNama}
+                      </p>
+                      <Badge
+                        tone={fundClassMeta[donasi.klasifikasi].tone}
+                        size="sm"
+                      >
+                        {fundClassMeta[donasi.klasifikasi].label}
+                      </Badge>
+                      <Badge
+                        tone={
+                          row.status === "disetujui" ? "success" : "warning"
+                        }
+                        size="sm"
+                      >
+                        {row.status === "disetujui" ? "Disetujui" : "Diusulkan"}
+                      </Badge>
+                      {donasi.proyekIds.includes(proyek.id) ? (
+                        <Badge tone="info" size="sm">
+                          Ditujukan untuk proyek ini
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs text-neutral-600">
+                      {donasi.id.toUpperCase()} ·{" "}
+                      {formatTanggal(donasi.tanggal)} · alokasi{" "}
+                      {formatTanggal(row.tanggal)}
+                    </p>
+                    {itemRab.length > 0 ? (
+                      <ul className="mt-2 space-y-1">
+                        {itemRab.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600"
+                          >
+                            <span>
+                              RAB {item.rab.kategori} — {item.rab.uraian}
+                            </span>
+                            <span className="tabular-nums text-primary-900">
+                              {formatRupiah(item.nominal)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-warning">
+                        Belum ditautkan ke item RAB.
+                      </p>
+                    )}
+                  </div>
+                  <p className="font-semibold tabular-nums text-primary-900">
+                    {formatRupiah(row.nominal)}
+                  </p>
+                </div>
+              </li>
+            ),
+          )}
         </ul>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-heading text-base font-semibold text-primary-900">
+            Master donasi siap dialokasikan
+          </p>
+          <p className="text-xs text-neutral-600">
+            Saldo donasi terverifikasi yang belum dialokasikan.
+          </p>
+        </div>
+        <Link
+          href="/donasi"
+          className="text-sm font-medium text-primary-500 hover:text-primary-700"
+        >
+          Lihat master donasi →
+        </Link>
+      </div>
+
+      {masterDonasi.length === 0 ? (
+        <EmptyState title="Tidak ada dana siap dialokasikan" />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-neutral-100">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-600">
+              <tr>
+                <th className="px-4 py-3">Donatur</th>
+                <th className="px-4 py-3">Donasi</th>
+                <th className="px-4 py-3">Klasifikasi</th>
+                <th className="px-4 py-3 text-right">Sisa dana</th>
+                <th className="px-4 py-3">Tujuan</th>
+                {can.manageFinance(role) ? (
+                  <th className="px-4 py-3 text-right">Aksi</th>
+                ) : null}
+              </tr>
+            </thead>
+            <tbody>
+              {masterDonasi.map(
+                ({ donasi, donaturNama, sisa, untukProyek }) => (
+                  <tr key={donasi.id} className="border-t border-neutral-100">
+                    <td className="px-4 py-3">{donaturNama}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-primary-900">
+                        {donasi.id.toUpperCase()}
+                      </p>
+                      <p className="text-xs text-neutral-600">
+                        {formatTanggal(donasi.tanggal)}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge
+                        tone={fundClassMeta[donasi.klasifikasi].tone}
+                        size="sm"
+                      >
+                        {fundClassMeta[donasi.klasifikasi].label}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium tabular-nums">
+                      {formatRupiah(sisa)}
+                    </td>
+                    <td className="px-4 py-3">
+                      {untukProyek ? (
+                        <Badge tone="info" size="sm">
+                          Proyek ini
+                        </Badge>
+                      ) : (
+                        <span className="text-xs text-neutral-600">Umum</span>
+                      )}
+                    </td>
+                    {can.manageFinance(role) ? (
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            setSumberDanaDonasiId(donasi.id);
+                            setModal("sumberDana");
+                          }}
+                        >
+                          Gunakan
+                        </Button>
+                      </td>
+                    ) : null}
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
@@ -666,7 +1125,10 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
               </Button>
             ) : null}
             {canDecide && pendingApproval ? (
-              <Button size="sm" onClick={() => setSelectedApproval(pendingApproval)}>
+              <Button
+                size="sm"
+                onClick={() => setSelectedApproval(pendingApproval)}
+              >
                 <CheckCircle2 className="size-4" aria-hidden />
                 Tinjau pengajuan
               </Button>
@@ -692,8 +1154,13 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                 Tutup proyek
               </Button>
             ) : null}
-            {canAssign && ["disetujui", "ditugaskan", "ditunda"].includes(proyek.status) ? (
-              <Button size="sm" variant="secondary" onClick={() => setModal("pic")}>
+            {canAssign &&
+            ["disetujui", "ditugaskan", "ditunda"].includes(proyek.status) ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setModal("pic")}
+              >
                 <UserCheck className="size-4" aria-hidden />
                 Tugaskan PIC
               </Button>
@@ -704,7 +1171,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-neutral-600">PIC</p>
+          <p className="text-xs uppercase tracking-wide text-neutral-600">
+            PIC
+          </p>
           <p className="mt-1 font-medium text-primary-900">
             {pic?.nama ?? "Belum ditugaskan"}
           </p>
@@ -852,6 +1321,7 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
         open={modal === "realisasi"}
         onClose={() => setModal(null)}
         error={error}
+        sumberDanaOptions={sumberDanaOptions}
         onSave={(input) => {
           const created = createRealisasi({
             ...input,
@@ -877,6 +1347,49 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           setModal(null);
           refresh();
           toast("Realisasi dicatat dan menunggu verifikasi.", "success");
+        }}
+      />
+
+      <SumberDanaModal
+        key={`sumber-dana-${modal ?? "closed"}-${sumberDanaDonasiId}`}
+        open={modal === "sumberDana"}
+        onClose={() => setModal(null)}
+        donations={masterDonasi}
+        anggaranItems={anggaranItems}
+        initialDonasiId={sumberDanaDonasiId}
+        onSave={(input) => {
+          const created = createAlokasi({
+            donasiId: input.donasiId,
+            proyekId: proyek.id,
+            nominal: input.nominal,
+            dibuatOleh: actor.nama,
+          });
+          createAlokasiItem({
+            alokasiId: created.id,
+            anggaranItemId: input.anggaranItemId,
+            nominal: input.nominal,
+          });
+          const rab = anggaranItems.find(
+            (item) => item.id === input.anggaranItemId,
+          );
+          createApproval({
+            tipe: "alokasi",
+            objekId: created.id,
+            judul: `Alokasi ${input.donasiId.toUpperCase()}`,
+            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")} ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
+            pemohon: actor.nama,
+          });
+          logAudit({
+            aktor: actor.nama,
+            role,
+            aksi: "Menautkan sumber dana",
+            entitas: "Alokasi",
+            entitasId: created.id,
+            detail: `Donasi ${input.donasiId} ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
+          });
+          setModal(null);
+          refresh();
+          toast("Sumber dana ditautkan dan diajukan ke Pengurus.", "success");
         }}
       />
 
@@ -1030,8 +1543,16 @@ function BudgetModal({
   return (
     <Modal open={open} onClose={onClose} title="Tambah item anggaran">
       <div className="space-y-3">
-        <Input label="Kategori" value={kategori} onChange={(e) => setKategori(e.target.value)} />
-        <Input label="Uraian" value={uraian} onChange={(e) => setUraian(e.target.value)} />
+        <Input
+          label="Kategori"
+          value={kategori}
+          onChange={(e) => setKategori(e.target.value)}
+        />
+        <Input
+          label="Uraian"
+          value={uraian}
+          onChange={(e) => setUraian(e.target.value)}
+        />
         <div className="grid grid-cols-2 gap-3">
           <Input
             label="Volume"
@@ -1040,7 +1561,11 @@ function BudgetModal({
             value={volume}
             onChange={(e) => setVolume(e.target.value)}
           />
-          <Input label="Satuan" value={satuan} onChange={(e) => setSatuan(e.target.value)} />
+          <Input
+            label="Satuan"
+            value={satuan}
+            onChange={(e) => setSatuan(e.target.value)}
+          />
         </div>
         <Input
           label="Harga satuan (Rp)"
@@ -1086,11 +1611,170 @@ function BudgetModal({
   );
 }
 
+type SumberDanaOption = SumberDanaAnggaran & {
+  anggaranItemId: string;
+  anggaranUraian: string;
+  anggaranKategori: string;
+};
+
+function SumberDanaModal({
+  open,
+  onClose,
+  onSave,
+  donations,
+  anggaranItems,
+  initialDonasiId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (input: {
+    donasiId: string;
+    anggaranItemId: string;
+    nominal: number;
+  }) => void;
+  donations: {
+    donasi: Donasi;
+    donaturNama: string;
+    sisa: number;
+    untukProyek: boolean;
+  }[];
+  anggaranItems: AnggaranItem[];
+  initialDonasiId?: string;
+}) {
+  const [donasiId, setDonasiId] = useState(
+    initialDonasiId || donations[0]?.donasi.id || "",
+  );
+  const [anggaranItemId, setAnggaranItemId] = useState(
+    anggaranItems[0]?.id ?? "",
+  );
+  const [nominal, setNominal] = useState("");
+  const [localError, setLocalError] = useState("");
+  const selectedDonasi = donations.find((row) => row.donasi.id === donasiId);
+  const selectedRab = anggaranItems.find((item) => item.id === anggaranItemId);
+  const sisaDonasi = selectedDonasi?.sisa ?? 0;
+  const sisaRab = anggaranItemId ? sisaAnggaranItem(anggaranItemId) : 0;
+  const maxNominal = Math.min(sisaDonasi, sisaRab);
+  const tidakBisa = donations.length === 0 || anggaranItems.length === 0;
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Tautkan sumber dana"
+      description="Pilih donasi dari master dan item RAB yang akan didanai."
+    >
+      <div className="space-y-3">
+        {donations.length === 0 ? (
+          <Alert tone="warning" title="Tidak ada dana siap dialokasikan">
+            Semua donasi terverifikasi sudah dialokasikan atau belum tersedia.
+          </Alert>
+        ) : null}
+        {anggaranItems.length === 0 ? (
+          <Alert tone="warning" title="Proyek belum memiliki RAB">
+            Tambahkan item RAB terlebih dahulu agar dana bisa ditautkan.
+          </Alert>
+        ) : null}
+        {!tidakBisa ? (
+          <>
+            <Select
+              label="Donasi (master)"
+              value={donasiId}
+              onChange={(event) => {
+                setDonasiId(event.target.value);
+                setNominal("");
+              }}
+            >
+              {donations.map((row) => (
+                <option key={row.donasi.id} value={row.donasi.id}>
+                  {row.donasi.id.toUpperCase()} · {row.donaturNama} · sisa{" "}
+                  {formatRupiah(row.sisa)}
+                  {row.untukProyek ? " · proyek ini" : ""}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label="Item RAB"
+              value={anggaranItemId}
+              onChange={(event) => {
+                setAnggaranItemId(event.target.value);
+                setNominal("");
+              }}
+            >
+              {anggaranItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.kategori} — {item.uraian} · sisa{" "}
+                  {formatRupiah(sisaAnggaranItem(item.id))}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="Nominal (Rp)"
+              type="number"
+              min={0}
+              value={nominal}
+              onChange={(event) => setNominal(event.target.value)}
+              helperText={`Maksimal ${formatRupiah(maxNominal)} · sisa donasi ${formatRupiah(sisaDonasi)} · sisa RAB ${formatRupiah(sisaRab)}`}
+              error={localError}
+            />
+            {selectedRab ? (
+              <p className="text-xs text-neutral-600">
+                Dana akan tercatat sebagai sumber dana RAB{" "}
+                <span className="font-medium text-primary-900">
+                  {selectedRab.uraian}
+                </span>
+                .
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={onClose}>
+                Batal
+              </Button>
+              <Button
+                onClick={() => {
+                  const value = Number(nominal);
+                  if (!donasiId || !anggaranItemId || value <= 0) {
+                    setLocalError("Pilih donasi, item RAB, dan nominal valid.");
+                    return;
+                  }
+                  if (value > sisaDonasi) {
+                    setLocalError("Nominal melebihi sisa donasi.");
+                    return;
+                  }
+                  if (value > sisaRab) {
+                    setLocalError("Nominal melebihi sisa item RAB.");
+                    return;
+                  }
+                  onSave({
+                    donasiId,
+                    anggaranItemId,
+                    nominal: value,
+                  });
+                  setLocalError("");
+                  setNominal("");
+                }}
+              >
+                Tautkan dana
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="flex justify-end">
+            <Button variant="ghost" onClick={onClose}>
+              Tutup
+            </Button>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
 function RealisasiModal({
   open,
   onClose,
   onSave,
   error,
+  sumberDanaOptions,
 }: {
   open: boolean;
   onClose: () => void;
@@ -1101,8 +1785,10 @@ function RealisasiModal({
     penerima: string;
     uraian: string;
     buktiNama: string;
+    alokasiItemId?: string;
   }) => void;
   error?: string;
+  sumberDanaOptions: SumberDanaOption[];
 }) {
   const [tanggal, setTanggal] = useState(demoToday);
   const [nominal, setNominal] = useState("");
@@ -1110,7 +1796,14 @@ function RealisasiModal({
   const [penerima, setPenerima] = useState("");
   const [uraian, setUraian] = useState("");
   const [bukti, setBukti] = useState("");
+  const [alokasiItemId, setAlokasiItemId] = useState(
+    sumberDanaOptions[0]?.alokasiItemId ?? "",
+  );
   const [localError, setLocalError] = useState("");
+  const selected = sumberDanaOptions.find(
+    (item) => item.alokasiItemId === alokasiItemId,
+  );
+  const sisa = selected ? sisaAlokasiItem(selected.alokasiItemId) : 0;
 
   return (
     <Modal open={open} onClose={onClose} title="Catat realisasi">
@@ -1121,6 +1814,32 @@ function RealisasiModal({
           value={tanggal}
           onChange={(e) => setTanggal(e.target.value)}
         />
+        {sumberDanaOptions.length > 0 ? (
+          <div className="space-y-1.5">
+            <Select
+              label="Sumber dana (RAB)"
+              value={alokasiItemId}
+              onChange={(e) => setAlokasiItemId(e.target.value)}
+            >
+              {sumberDanaOptions.map((item) => (
+                <option key={item.alokasiItemId} value={item.alokasiItemId}>
+                  {item.anggaranKategori} — {item.anggaranUraian} ·{" "}
+                  {item.donaturNama} · sisa {formatRupiah(item.sisa)}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-neutral-600">
+              {selected
+                ? `Donatur ${selected.donaturNama} · ${fundClassMeta[selected.klasifikasi].label} · sisa alokasi ${formatRupiah(sisa)}`
+                : "Pilih sumber dana agar realisasi dapat ditelusuri ke donatur."}
+            </p>
+          </div>
+        ) : (
+          <Alert tone="warning" title="Belum ada sumber dana">
+            Proyek ini belum memiliki alokasi dana disetujui. Realisasi akan
+            tercatat tanpa tautan ke RAB/donatur.
+          </Alert>
+        )}
         <Input
           label="Nominal (Rp)"
           type="number"
@@ -1128,10 +1847,27 @@ function RealisasiModal({
           value={nominal}
           onChange={(e) => setNominal(e.target.value)}
           error={error || localError}
+          helperText={
+            selected
+              ? `Maksimal sisa sumber dana: ${formatRupiah(sisa)}`
+              : undefined
+          }
         />
-        <Input label="Kategori" value={kategori} onChange={(e) => setKategori(e.target.value)} />
-        <Input label="Penerima" value={penerima} onChange={(e) => setPenerima(e.target.value)} />
-        <Input label="Uraian" value={uraian} onChange={(e) => setUraian(e.target.value)} />
+        <Input
+          label="Kategori"
+          value={kategori}
+          onChange={(e) => setKategori(e.target.value)}
+        />
+        <Input
+          label="Penerima"
+          value={penerima}
+          onChange={(e) => setPenerima(e.target.value)}
+        />
+        <Input
+          label="Uraian"
+          value={uraian}
+          onChange={(e) => setUraian(e.target.value)}
+        />
         <div>
           <label className="block text-sm font-medium text-primary-900">
             Bukti transaksi
@@ -1155,6 +1891,16 @@ function RealisasiModal({
                 setLocalError("Nominal, penerima, dan uraian wajib diisi.");
                 return;
               }
+              if (sumberDanaOptions.length > 0 && !alokasiItemId) {
+                setLocalError("Pilih sumber dana (RAB) terlebih dahulu.");
+                return;
+              }
+              if (selected && Number(nominal) > sisa) {
+                setLocalError(
+                  `Nominal melebihi sisa sumber dana (${formatRupiah(sisa)}).`,
+                );
+                return;
+              }
               onSave({
                 tanggal,
                 nominal: Number(nominal),
@@ -1162,6 +1908,7 @@ function RealisasiModal({
                 penerima: penerima.trim(),
                 uraian: uraian.trim(),
                 buktiNama: bukti || "bukti-belum-diunggah.pdf",
+                alokasiItemId: alokasiItemId || undefined,
               });
               setLocalError("");
               setNominal("");
@@ -1290,10 +2037,27 @@ function PenerimaModal({
   return (
     <Modal open={open} onClose={onClose} title="Tambah penerima manfaat">
       <div className="space-y-3">
-        <Input label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} error={error} />
-        <Input label="Kategori" value={kategori} onChange={(e) => setKategori(e.target.value)} />
-        <Input label="Lokasi" value={lokasi} onChange={(e) => setLokasi(e.target.value)} />
-        <Input label="Kontak (opsional)" value={kontak} onChange={(e) => setKontak(e.target.value)} />
+        <Input
+          label="Nama"
+          value={nama}
+          onChange={(e) => setNama(e.target.value)}
+          error={error}
+        />
+        <Input
+          label="Kategori"
+          value={kategori}
+          onChange={(e) => setKategori(e.target.value)}
+        />
+        <Input
+          label="Lokasi"
+          value={lokasi}
+          onChange={(e) => setLokasi(e.target.value)}
+        />
+        <Input
+          label="Kontak (opsional)"
+          value={kontak}
+          onChange={(e) => setKontak(e.target.value)}
+        />
         <Textarea
           label="Catatan (opsional)"
           rows={2}
@@ -1375,9 +2139,7 @@ function DokumenModal({
               const file = e.target.files?.[0];
               setNama(file?.name ?? "");
               setUkuran(
-                file
-                  ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-                  : "",
+                file ? `${Math.max(1, Math.round(file.size / 1024))} KB` : "",
               );
             }}
           />
@@ -1422,7 +2184,11 @@ function PicForm({
   const [picId, setPicId] = useState(options[0]?.id ?? "");
   return (
     <div className="space-y-3">
-      <Select label="PIC" value={picId} onChange={(e) => setPicId(e.target.value)}>
+      <Select
+        label="PIC"
+        value={picId}
+        onChange={(e) => setPicId(e.target.value)}
+      >
         {options.map((user) => (
           <option key={user.id} value={user.id}>
             {user.nama}
