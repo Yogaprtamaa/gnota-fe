@@ -250,7 +250,7 @@ export default function RelawanPrototypingPage() {
             <Badge tone="info">Prototyping</Badge>
           </div>
           <p className="mt-1 text-sm text-neutral-600">
-            Alur ringkas pengelolaan kebutuhan relawan program, publikasi form pendaftaran eksternal, dan seleksi pendaftar[cite: 4, 9].
+            Alur ringkas pengelolaan kebutuhan relawan program, publikasi form pendaftaran eksternal, dan seleksi pendaftar
           </p>
         </div>
       </div>
@@ -278,7 +278,7 @@ export default function RelawanPrototypingPage() {
       </div>
 
       <Alert tone="info" title="Mode Prototyping (Konsep Fleksibel)">
-        Alur dibuat sederhana dan umum agar mudah disesuaikan dengan kebutuhan operasional berbagai yayasan: buat kebutuhan lowongan, bagikan tautan formulir publik tanpa login, lalu seleksi kandidat yang masuk[cite: 4, 9].
+        Alur dibuat sederhana dan umum agar mudah disesuaikan dengan kebutuhan operasional berbagai yayasan: buat kebutuhan lowongan, bagikan tautan formulir publik tanpa login, lalu seleksi kandidat yang masuk
       </Alert>
 
       <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
