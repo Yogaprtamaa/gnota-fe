@@ -167,3 +167,7 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 - Menambahkan `AGENTS.md`: aturan wajib update `update.md` sebelum push.
 - Install skill `fec-security-review` (audit keamanan frontend) via skillfish ke 7 agent.
 - Catatan: folder belum berupa git repo; token warna masih hasil sampling screenshot dan perlu verifikasi via DevTools.
+
+## 2026-11-22 — Penyempurnaan UI Prototyping Relawan (Notulen 12 Nov Poin 4, 6, 9)
+- Menyederhanakan alur modul Relawan menjadi 2 tab utama (Lowongan & Kebutuhan, Daftar Pendaftar) dengan kartu ringkasan cepat agar selaras dengan konsep prototyping dan desain sistem yang general.
+- Menambahkan form pembuatan lowongan cepat dan fitur salin tautan formulir pendaftaran publik (`/relawan/daftar/[id]`).
