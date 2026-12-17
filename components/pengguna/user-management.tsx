@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search, ShieldAlert } from "lucide-react";
+import { Building2, Plus, Search, ShieldAlert } from "lucide-react";
+import { useOrg } from "@/components/layout/org-context";
 import { useRole } from "@/components/layout/role-context";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { currentActor } from "@/lib/actor";
 import { formatTanggal } from "@/lib/format";
@@ -24,16 +26,11 @@ import {
 } from "@/mocks/users-store";
 import type { Role, User } from "@/types/domain";
 
-const roleOptions: Role[] = [
-  "administrator",
-  "pengurus",
-  "pelaksana",
-  "keuangan",
-  "auditor",
-];
+const roleOptions: Role[] = ["administrator", "pengurus", "pelaksana"];
 
 export function UserManagement() {
   const { role } = useRole();
+  const { org, setOrg, selectPreset, presets } = useOrg();
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>(() => listUsers());
   const [query, setQuery] = useState("");
@@ -42,6 +39,14 @@ export function UserManagement() {
   const [email, setEmail] = useState("");
   const [newRole, setNewRole] = useState<Role>("pelaksana");
   const [error, setError] = useState("");
+
+  // Organization profile form state (Poin 9 — general / multi-yayasan)
+  const [orgNama, setOrgNama] = useState(org.nama);
+  const [orgSingkatan, setOrgSingkatan] = useState(org.singkatan);
+  const [orgTagline, setOrgTagline] = useState(org.tagline);
+  const [orgDomain, setOrgDomain] = useState(org.domainEmail);
+  const [orgDeskripsi, setOrgDeskripsi] = useState(org.deskripsi);
+
   const allowed = can.manageUsers(role);
   const actor = currentActor(role);
 
@@ -56,6 +61,42 @@ export function UserManagement() {
   );
 
   const refresh = () => setUsers(listUsers());
+
+  const applyPreset = (presetId: string) => {
+    const found = presets.find((item) => item.id === presetId);
+    if (!found) return;
+    selectPreset(presetId);
+    setOrgNama(found.nama);
+    setOrgSingkatan(found.singkatan);
+    setOrgTagline(found.tagline);
+    setOrgDomain(found.domainEmail);
+    setOrgDeskripsi(found.deskripsi);
+    toast(`Profil yayasan beralih ke ${found.nama}.`, "success");
+  };
+
+  const saveOrgProfile = () => {
+    if (!orgNama.trim() || !orgSingkatan.trim()) {
+      toast("Nama yayasan dan singkatan wajib diisi.", "warning");
+      return;
+    }
+    setOrg({
+      id: "custom",
+      nama: orgNama.trim(),
+      singkatan: orgSingkatan.trim().slice(0, 4).toUpperCase(),
+      tagline: orgTagline.trim() || "Sistem Pengelolaan Donasi",
+      domainEmail: orgDomain.trim() || "yayasan.or.id",
+      deskripsi: orgDeskripsi.trim(),
+    });
+    logAudit({
+      aktor: actor.nama,
+      role,
+      aksi: "Memperbarui profil yayasan",
+      entitas: "Yayasan",
+      entitasId: org.id,
+      detail: `Identitas sistem diperbarui ke ${orgNama.trim()} (${orgSingkatan.trim().toUpperCase()}).`,
+    });
+    toast("Profil yayasan disimpan.", "success");
+  };
 
   const handleCreate = () => {
     if (!nama.trim() || !email.includes("@")) {
@@ -93,19 +134,10 @@ export function UserManagement() {
       aksi: "Mengubah role pengguna",
       entitas: "Pengguna",
       entitasId: user.id,
-      detail: `${user.nama}: ${roleLabel[user.role]} → ${roleLabel[nextRole]}. ${
-        nextRole === "keuangan" || nextRole === "auditor"
-          ? "Role sensitif memerlukan persetujuan Pengurus di produksi."
-          : ""
-      }`,
+      detail: `${user.nama}: ${roleLabel[user.role]} → ${roleLabel[nextRole]}.`,
     });
     refresh();
-    toast(
-      nextRole === "keuangan" || nextRole === "auditor"
-        ? "Role diubah (demo). Di produksi perubahan ini butuh persetujuan Pengurus."
-        : "Role pengguna diperbarui.",
-      "success",
-    );
+    toast("Role pengguna diperbarui.", "success");
   };
 
   const handleActive = (user: User) => {
@@ -138,18 +170,101 @@ export function UserManagement() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {!allowed ? (
         <Alert tone="warning" title="Akses baca saja">
-          Hanya Administrator yang dapat menambah atau mengubah akun.
+          Hanya Administrator yang dapat mengelola pengguna dan profil yayasan.
         </Alert>
       ) : (
-        <Alert tone="info" title="Perubahan role sensitif">
-          Di produksi, pemberian role Keuangan dan Auditor memerlukan
-          persetujuan Pengurus. Demo ini menampilkan catatan auditnya.
+        <Alert tone="info" title="Role disederhanakan & siap multi-yayasan">
+          Sistem menggunakan 3 role inti (Administrator, Pengurus, Tim
+          Pelaksana) agar ringan dikelola dalam 2–3 bulan. Identitas yayasan
+          dapat diganti kapan saja untuk yayasan lain.
         </Alert>
       )}
 
+      {/* Profil Yayasan (Poin 9 — Generalisasi multi-yayasan) */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+              <Building2 className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-heading text-lg font-semibold text-primary-900">
+                Profil Yayasan (Konfigurasi General)
+              </h2>
+              <p className="mt-0.5 text-sm text-neutral-600">
+                Ganti identitas lembaga atau coba preset yayasan lain untuk
+                membuktikan fleksibilitas sistem.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {presets.map((preset) => (
+              <Button
+                key={preset.id}
+                size="sm"
+                variant={org.nama === preset.nama ? "primary" : "secondary"}
+                disabled={!allowed}
+                onClick={() => applyPreset(preset.id)}
+              >
+                {preset.nama}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Nama yayasan / organisasi"
+            value={orgNama}
+            disabled={!allowed}
+            onChange={(event) => setOrgNama(event.target.value)}
+            placeholder="Contoh: GN-OTA atau Yayasan Cahaya Pendidikan"
+          />
+          <Input
+            label="Singkatan logo (maks. 4 huruf)"
+            value={orgSingkatan}
+            disabled={!allowed}
+            onChange={(event) => setOrgSingkatan(event.target.value)}
+            placeholder="OTA"
+          />
+          <Input
+            label="Tagline sistem"
+            value={orgTagline}
+            disabled={!allowed}
+            onChange={(event) => setOrgTagline(event.target.value)}
+            placeholder="Sistem Pengelolaan Donasi"
+          />
+          <Input
+            label="Domain email yayasan"
+            value={orgDomain}
+            disabled={!allowed}
+            onChange={(event) => setOrgDomain(event.target.value)}
+            placeholder="yayasan.or.id"
+          />
+          <div className="sm:col-span-2">
+            <Textarea
+              label="Deskripsi singkat"
+              rows={2}
+              value={orgDeskripsi}
+              disabled={!allowed}
+              onChange={(event) => setOrgDeskripsi(event.target.value)}
+            />
+          </div>
+        </div>
+
+        {allowed ? (
+          <div className="mt-4 flex justify-end">
+            <Button size="sm" onClick={saveOrgProfile}>
+              Simpan profil yayasan
+            </Button>
+          </div>
+        ) : null}
+      </Card>
+
+      {/* Manajemen Pengguna */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
           <Search
@@ -245,11 +360,15 @@ export function UserManagement() {
             aria-hidden
           />
           <div>
-            <p className="font-medium text-primary-900">Pemisahan tugas</p>
+            <p className="font-medium text-primary-900">
+              Pembagian 3 Role Inti
+            </p>
             <p className="mt-1 text-sm text-neutral-600">
-              Administrator tidak dapat menulis data penerimaan; pencatatan dan
-              verifikasi dana hanya untuk role Keuangan. Auditor hanya membaca
-              dan mengekspor.
+              <strong>Administrator</strong> mengelola pengguna, donatur,
+              pencatatan donasi, dan alokasi dana. <strong>Pengurus</strong>{" "}
+              menyetujui proposal proyek, alokasi dana, dan realisasi.{" "}
+              <strong>Tim Pelaksana</strong> mengajukan proposal &amp; RAB,
+              memperbarui progres, serta mencatat realisasi.
             </p>
           </div>
         </div>
@@ -271,6 +390,7 @@ export function UserManagement() {
           <Input
             label="Email"
             type="email"
+            placeholder={`nama@${org.domainEmail}`}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             error={error && !email.includes("@") ? error : undefined}

@@ -20,7 +20,7 @@ export function DonaturEdit({ id }: { id: string }) {
   if (!can.manageDonatur(role)) {
     return (
       <Alert tone="warning" title="Tidak memiliki akses">
-        Hanya Administrator dan Keuangan yang dapat mengubah donatur.{" "}
+        Hanya Administrator yang dapat mengubah donatur.{" "}
         <Link href="/donatur" className="font-medium underline">
           Kembali ke daftar
         </Link>

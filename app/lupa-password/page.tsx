@@ -13,9 +13,9 @@ export default function LupaPasswordPage() {
           </span>
           <div>
             <p className="font-heading text-lg font-semibold leading-tight text-primary-900">
-              GN-OTA
+              Sistem Donasi Yayasan
             </p>
-            <p className="text-xs text-neutral-600">Sistem Internal</p>
+            <p className="text-xs text-neutral-600">Portal Pengelolaan Internal</p>
           </div>
         </div>
         <h1 className="text-2xl font-semibold text-primary-900">

@@ -209,6 +209,26 @@ export function donasiSisa(donasiId: string): number {
   return Math.max(donasi.nominal - teralokasi, 0);
 }
 
+export function donasiSisaPersen(donasiId: string): number {
+  const donasi = listDonasi().find((item) => item.id === donasiId);
+  if (!donasi || donasi.nominal <= 0) return 0;
+  return Math.round((donasiSisa(donasiId) / donasi.nominal) * 100);
+}
+
+export function realisasiByAnggaranItem(anggaranItemId: string): number {
+  const alokasiIds = new Set(
+    listAlokasiItem(anggaranItemId).map((item) => item.id),
+  );
+  return listRealisasi()
+    .filter(
+      (row) =>
+        row.status !== "ditolak" &&
+        (row.anggaranItemId === anggaranItemId ||
+          (row.alokasiItemId ? alokasiIds.has(row.alokasiItemId) : false)),
+    )
+    .reduce((sum, row) => sum + row.nominal, 0);
+}
+
 export function periodeDari(
   periode: PeriodeFiskal[],
   tanggal: string,

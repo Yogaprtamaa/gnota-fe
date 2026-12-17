@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  FileText,
   FileUp,
   Link2,
   Pencil,
   Plus,
+  Receipt,
   UserCheck,
 } from "lucide-react";
 import { useRole } from "@/components/layout/role-context";
@@ -31,7 +33,9 @@ import { demoToday } from "@/lib/demo-date";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import {
   donasiSisa,
+  donasiSisaPersen,
   klasifikasiProyek,
+  realisasiByAnggaranItem,
   sisaAlokasiItem,
   sisaAnggaranItem,
   sumberDanaAnggaran,
@@ -124,6 +128,11 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
     | null
   >(null);
   const [sumberDanaDonasiId, setSumberDanaDonasiId] = useState("");
+  const [sumberDanaRabId, setSumberDanaRabId] = useState("");
+  const [realisasiPresetRab, setRealisasiPresetRab] =
+    useState<AnggaranItem | null>(null);
+  const [dokumenPresetJenis, setDokumenPresetJenis] =
+    useState<DokumenProyek["jenis"]>("dokumentasi");
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(
     null,
   );
@@ -408,16 +417,19 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-neutral-100">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[1040px] text-sm">
             <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-600">
               <tr>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Uraian</th>
                 <th className="px-4 py-3">Sumber dana</th>
                 <th className="px-4 py-3 text-right">Volume</th>
-                <th className="px-4 py-3 text-right">Harga satuan</th>
-                <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3 text-right">Total RAB</th>
+                <th className="px-4 py-3 text-right">Realisasi</th>
                 <th className="px-4 py-3 text-right">Gap</th>
+                {canRealize || can.manageFinance(role) ? (
+                  <th className="px-4 py-3 text-right">Shortcut</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -425,13 +437,25 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                 const sumber = sumberDanaAnggaran(item.id);
                 const komitmen = totalKomitmenAnggaran(item.id);
                 const gap = Math.max(item.total - komitmen, 0);
+                const realisasiItem = realisasiByAnggaranItem(item.id);
+                const persenRealisasi =
+                  item.total > 0
+                    ? Math.min(Math.round((realisasiItem / item.total) * 100), 100)
+                    : 0;
                 return (
                   <tr
                     key={item.id}
                     className="border-t border-neutral-100 align-top"
                   >
                     <td className="px-4 py-3">{item.kategori}</td>
-                    <td className="px-4 py-3">{item.uraian}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-primary-900">
+                        {item.uraian}
+                      </p>
+                      <p className="text-xs text-neutral-600">
+                        @ {formatRupiah(item.hargaSatuan)} / {item.satuan}
+                      </p>
+                    </td>
                     <td className="px-4 py-3">
                       {sumber.length === 0 ? (
                         <span className="text-xs text-neutral-600">
@@ -474,14 +498,19 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                         </ul>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
+                    <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
                       {item.volume} {item.satuan}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {formatRupiah(item.hargaSatuan)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-medium tabular-nums">
+                    <td className="px-4 py-3 text-right font-medium tabular-nums whitespace-nowrap">
                       {formatRupiah(item.total)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      <p className="font-medium text-primary-900 whitespace-nowrap">
+                        {formatRupiah(realisasiItem)}
+                      </p>
+                      <p className="text-xs text-neutral-600">
+                        {persenRealisasi}% dari RAB
+                      </p>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       {gap > 0 ? (
@@ -494,6 +523,41 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                         </Badge>
                       )}
                     </td>
+                    {canRealize || can.manageFinance(role) ? (
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {canRealize ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                setRealisasiPresetRab(item);
+                                setModal("realisasi");
+                              }}
+                            >
+                              <Receipt className="size-3.5" aria-hidden />
+                              Realisasi
+                            </Button>
+                          ) : null}
+                          {can.manageFinance(role) && gap > 0 ? (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setSumberDanaDonasiId(
+                                  masterDonasi[0]?.donasi.id ?? "",
+                                );
+                                setSumberDanaRabId(item.id);
+                                setModal("sumberDana");
+                              }}
+                            >
+                              <Link2 className="size-3.5" aria-hidden />
+                              Dana
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -518,7 +582,10 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => setModal("realisasi")}
+            onClick={() => {
+              setRealisasiPresetRab(null);
+              setModal("realisasi");
+            }}
           >
             <Plus className="size-4" aria-hidden />
             Catat realisasi
@@ -528,7 +595,7 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       {realisasi.length === 0 ? (
         <EmptyState
           title="Belum ada realisasi"
-          description="Realisasi yang dicatat akan masuk ke verifikasi Keuangan."
+          description="Realisasi yang dicatat akan masuk ke verifikasi Administrator atau Pengurus."
         />
       ) : (
         <ul className="space-y-2">
@@ -614,8 +681,8 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
         </ul>
       )}
       <p className="text-xs text-neutral-600">
-        Pencatat dan verifikator harus berbeda (maker-checker). Persetujuan
-        akhir dilakukan Pengurus melalui menu Persetujuan.
+        Pencatat dan verifikator diupayakan berbeda. Persetujuan akhir
+        dilakukan Pengurus melalui menu Persetujuan.
       </p>
     </div>
   );
@@ -939,12 +1006,22 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                           Ditujukan untuk proyek ini
                         </Badge>
                       ) : null}
+                      {row.persenDariDonasi ? (
+                        <Badge tone="neutral" size="sm">
+                          {row.persenDariDonasi}% dari donasi
+                        </Badge>
+                      ) : null}
                     </div>
                     <p className="mt-1 text-xs text-neutral-600">
                       {donasi.id.toUpperCase()} ·{" "}
                       {formatTanggal(donasi.tanggal)} · alokasi{" "}
                       {formatTanggal(row.tanggal)}
                     </p>
+                    {row.catatan ? (
+                      <p className="mt-1 text-xs text-neutral-800">
+                        {row.catatan}
+                      </p>
+                    ) : null}
                     {itemRab.length > 0 ? (
                       <ul className="mt-2 space-y-1">
                         {itemRab.map((item) => (
@@ -1033,7 +1110,10 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right font-medium tabular-nums">
-                      {formatRupiah(sisa)}
+                      <p>{formatRupiah(sisa)}</p>
+                      <p className="text-xs font-normal text-neutral-600">
+                        {donasiSisaPersen(donasi.id)}% tersisa
+                      </p>
                     </td>
                     <td className="px-4 py-3">
                       {untukProyek ? (
@@ -1241,42 +1321,149 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
           items={[
             {
               key: "ringkasan",
-              label: "Ringkasan",
+              label: "Ringkasan & Proposal",
               content: (
-                <dl className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-neutral-600">
-                      Deskripsi
-                    </dt>
-                    <dd className="mt-1 text-sm text-neutral-800">
-                      {proyek.deskripsi || proyek.tujuan}
-                    </dd>
+                <div className="space-y-6">
+                  <dl className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-xs uppercase tracking-wide text-neutral-600">
+                        Deskripsi
+                      </dt>
+                      <dd className="mt-1 text-sm text-neutral-800">
+                        {proyek.deskripsi || proyek.tujuan}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs uppercase tracking-wide text-neutral-600">
+                        Lokasi
+                      </dt>
+                      <dd className="mt-1 text-sm text-neutral-800">
+                        {proyek.lokasi}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs uppercase tracking-wide text-neutral-600">
+                        Target selesai
+                      </dt>
+                      <dd className="mt-1 text-sm text-neutral-800">
+                        {formatTanggal(proyek.targetSelesai)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs uppercase tracking-wide text-neutral-600">
+                        Dibuat
+                      </dt>
+                      <dd className="mt-1 text-sm text-neutral-800">
+                        {proyek.createdAt ? formatTanggal(proyek.createdAt) : "-"}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {/* Space Proposal & RAB dari Tim Pelaksana (Poin 1) */}
+                  <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+                          <FileText className="size-4" aria-hidden />
+                        </span>
+                        <div>
+                          <h3 className="font-heading text-base font-semibold text-primary-900">
+                            Space Proposal &amp; RAB (Tim Pelaksana)
+                          </h3>
+                          <p className="text-xs text-neutral-600">
+                            Proposal kegiatan dan berkas RAB yang diajukan tim
+                            pelaksana untuk peninjauan Pengurus.
+                          </p>
+                        </div>
+                      </div>
+                      {canReport ? (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            setDokumenPresetJenis("proposal");
+                            setModal("dokumen");
+                          }}
+                        >
+                          <FileUp className="size-4" aria-hidden />
+                          Unggah proposal / RAB
+                        </Button>
+                      ) : null}
+                    </div>
+
+                    {proyek.proposalRingkasan ? (
+                      <p className="mt-3 text-sm leading-relaxed text-neutral-800">
+                        {proyek.proposalRingkasan}
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-sm text-neutral-600">
+                        Belum ada ringkasan proposal. Tim pelaksana dapat
+                        menambahkan ringkasan melalui Ubah Proyek atau unggah
+                        berkas proposal.
+                      </p>
+                    )}
+
+                    <div className="mt-4 space-y-2">
+                      {dokumen.filter(
+                        (item) =>
+                          item.jenis === "proposal" || item.jenis === "rab",
+                      ).length === 0 ? (
+                        <p className="text-xs text-neutral-600">
+                          Belum ada berkas proposal atau RAB yang diunggah.
+                        </p>
+                      ) : (
+                        dokumen
+                          .filter(
+                            (item) =>
+                              item.jenis === "proposal" || item.jenis === "rab",
+                          )
+                          .map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-100 bg-neutral-0 px-3.5 py-2.5"
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge
+                                  tone={
+                                    item.jenis === "proposal"
+                                      ? "info"
+                                      : "neutral"
+                                  }
+                                  size="sm"
+                                >
+                                  {item.jenis === "proposal"
+                                    ? "Proposal"
+                                    : "RAB"}
+                                </Badge>
+                                <span className="text-sm font-medium text-primary-900">
+                                  {item.nama}
+                                </span>
+                                <span className="text-xs text-neutral-600">
+                                  · {item.ukuran} · {item.diunggahOleh}
+                                </span>
+                              </div>
+                              <Badge
+                                tone={
+                                  item.status === "diterima"
+                                    ? "success"
+                                    : item.status === "ditolak"
+                                      ? "danger"
+                                      : "warning"
+                                }
+                                size="sm"
+                              >
+                                {item.status === "diterima"
+                                  ? "Diterima"
+                                  : item.status === "ditolak"
+                                    ? "Ditolak"
+                                    : "Menunggu"}
+                              </Badge>
+                            </div>
+                          ))
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-neutral-600">
-                      Lokasi
-                    </dt>
-                    <dd className="mt-1 text-sm text-neutral-800">
-                      {proyek.lokasi}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-neutral-600">
-                      Target selesai
-                    </dt>
-                    <dd className="mt-1 text-sm text-neutral-800">
-                      {formatTanggal(proyek.targetSelesai)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-neutral-600">
-                      Dibuat
-                    </dt>
-                    <dd className="mt-1 text-sm text-neutral-800">
-                      {proyek.createdAt ? formatTanggal(proyek.createdAt) : "-"}
-                    </dd>
-                  </div>
-                </dl>
+                </div>
               ),
             },
             { key: "anggaran", label: "Anggaran", content: budgetContent },
@@ -1317,11 +1504,16 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       />
 
       <RealisasiModal
-        key={`realisasi-${modal ?? "closed"}`}
+        key={`realisasi-${modal ?? "closed"}-${realisasiPresetRab?.id ?? "all"}`}
         open={modal === "realisasi"}
-        onClose={() => setModal(null)}
+        onClose={() => {
+          setModal(null);
+          setRealisasiPresetRab(null);
+        }}
         error={error}
         sumberDanaOptions={sumberDanaOptions}
+        anggaranItems={anggaranItems}
+        presetRab={realisasiPresetRab}
         onSave={(input) => {
           const created = createRealisasi({
             ...input,
@@ -1344,6 +1536,7 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
             detail: input.uraian,
           });
           setError("");
+          setRealisasiPresetRab(null);
           setModal(null);
           refresh();
           toast("Realisasi dicatat dan menunggu verifikasi.", "success");
@@ -1351,17 +1544,23 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       />
 
       <SumberDanaModal
-        key={`sumber-dana-${modal ?? "closed"}-${sumberDanaDonasiId}`}
+        key={`sumber-dana-${modal ?? "closed"}-${sumberDanaDonasiId}-${sumberDanaRabId}`}
         open={modal === "sumberDana"}
-        onClose={() => setModal(null)}
+        onClose={() => {
+          setModal(null);
+          setSumberDanaRabId("");
+        }}
         donations={masterDonasi}
         anggaranItems={anggaranItems}
         initialDonasiId={sumberDanaDonasiId}
+        initialRabId={sumberDanaRabId}
         onSave={(input) => {
           const created = createAlokasi({
             donasiId: input.donasiId,
             proyekId: proyek.id,
             nominal: input.nominal,
+            persenDariDonasi: input.persenDariDonasi,
+            catatan: input.catatan,
             dibuatOleh: actor.nama,
           });
           createAlokasiItem({
@@ -1376,7 +1575,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
             tipe: "alokasi",
             objekId: created.id,
             judul: `Alokasi ${input.donasiId.toUpperCase()}`,
-            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")} ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
+            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")}${
+              input.persenDariDonasi ? ` (${input.persenDariDonasi}% dari donasi)` : ""
+            } ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
             pemohon: actor.nama,
           });
           logAudit({
@@ -1385,8 +1586,9 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
             aksi: "Menautkan sumber dana",
             entitas: "Alokasi",
             entitasId: created.id,
-            detail: `Donasi ${input.donasiId} ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
+            detail: `Donasi ${input.donasiId} (${input.persenDariDonasi ?? "-"}%) ke ${proyek.judul}${rab ? ` untuk RAB ${rab.uraian}` : ""}.`,
           });
+          setSumberDanaRabId("");
           setModal(null);
           refresh();
           toast("Sumber dana ditautkan dan diajukan ke Pengurus.", "success");
@@ -1439,9 +1641,13 @@ export function ProyekDetailView({ proyekId }: { proyekId: string }) {
       />
 
       <DokumenModal
-        key={`dokumen-${modal ?? "closed"}`}
+        key={`dokumen-${modal ?? "closed"}-${dokumenPresetJenis}`}
         open={modal === "dokumen"}
-        onClose={() => setModal(null)}
+        initialJenis={dokumenPresetJenis}
+        onClose={() => {
+          setModal(null);
+          setDokumenPresetJenis("dokumentasi");
+        }}
         onSave={(input) => {
           createDokumen({
             ...input,
@@ -1624,6 +1830,7 @@ function SumberDanaModal({
   donations,
   anggaranItems,
   initialDonasiId,
+  initialRabId,
 }: {
   open: boolean;
   onClose: () => void;
@@ -1631,6 +1838,8 @@ function SumberDanaModal({
     donasiId: string;
     anggaranItemId: string;
     nominal: number;
+    persenDariDonasi?: number;
+    catatan?: string;
   }) => void;
   donations: {
     donasi: Donasi;
@@ -1640,28 +1849,51 @@ function SumberDanaModal({
   }[];
   anggaranItems: AnggaranItem[];
   initialDonasiId?: string;
+  initialRabId?: string;
 }) {
   const [donasiId, setDonasiId] = useState(
     initialDonasiId || donations[0]?.donasi.id || "",
   );
   const [anggaranItemId, setAnggaranItemId] = useState(
-    anggaranItems[0]?.id ?? "",
+    initialRabId || anggaranItems[0]?.id || "",
   );
+  const [persen, setPersen] = useState("");
   const [nominal, setNominal] = useState("");
+  const [catatan, setCatatan] = useState("");
   const [localError, setLocalError] = useState("");
   const selectedDonasi = donations.find((row) => row.donasi.id === donasiId);
   const selectedRab = anggaranItems.find((item) => item.id === anggaranItemId);
   const sisaDonasi = selectedDonasi?.sisa ?? 0;
+  const totalDonasiNominal = selectedDonasi?.donasi.nominal ?? 0;
+  const sisaPersenDonasi =
+    totalDonasiNominal > 0
+      ? Math.round((sisaDonasi / totalDonasiNominal) * 100)
+      : 0;
   const sisaRab = anggaranItemId ? sisaAnggaranItem(anggaranItemId) : 0;
   const maxNominal = Math.min(sisaDonasi, sisaRab);
   const tidakBisa = donations.length === 0 || anggaranItems.length === 0;
+
+  const applyPct = (pct: number) => {
+    if (!selectedDonasi || totalDonasiNominal <= 0) return;
+    const rawNominal = Math.round((totalDonasiNominal * pct) / 100);
+    const clamped = Math.min(rawNominal, maxNominal);
+    const actualPct = Math.round((clamped / totalDonasiNominal) * 100);
+    setPersen(String(actualPct));
+    setNominal(String(clamped));
+    if (selectedDonasi.donasi.klasifikasi === "terikat" && actualPct < 100) {
+      setCatatan(
+        `Alokasi parsial ${actualPct}% dari dana terikat; sisa ${Math.max(sisaPersenDonasi - actualPct, 0)}% tetap tersedia untuk proyek lain.`,
+      );
+    }
+    setLocalError("");
+  };
 
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Tautkan sumber dana"
-      description="Pilih donasi dari master dan item RAB yang akan didanai."
+      description="Pilih donasi dari master dan item RAB. Dana terikat dapat dialokasikan sebagian (mis. 30%)."
     >
       <div className="space-y-3">
         {donations.length === 0 ? (
@@ -1682,12 +1914,14 @@ function SumberDanaModal({
               onChange={(event) => {
                 setDonasiId(event.target.value);
                 setNominal("");
+                setPersen("");
               }}
             >
               {donations.map((row) => (
                 <option key={row.donasi.id} value={row.donasi.id}>
-                  {row.donasi.id.toUpperCase()} · {row.donaturNama} · sisa{" "}
-                  {formatRupiah(row.sisa)}
+                  {row.donasi.id.toUpperCase()} · {row.donaturNama} (
+                  {fundClassMeta[row.donasi.klasifikasi].label}) · sisa{" "}
+                  {donasiSisaPersen(row.donasi.id)}% ({formatRupiah(row.sisa)})
                   {row.untukProyek ? " · proyek ini" : ""}
                 </option>
               ))}
@@ -1698,6 +1932,7 @@ function SumberDanaModal({
               onChange={(event) => {
                 setAnggaranItemId(event.target.value);
                 setNominal("");
+                setPersen("");
               }}
             >
               {anggaranItems.map((item) => (
@@ -1707,15 +1942,69 @@ function SumberDanaModal({
                 </option>
               ))}
             </Select>
+
+            {selectedDonasi?.donasi.klasifikasi === "terikat" ? (
+              <Alert tone="info" title="Dana terikat — mendukung alokasi parsial">
+                Anda tidak wajib menugaskan 100% dana terikat ke satu proyek.
+                Pilih porsi persentase (mis. 30%) agar sisa dana tetap tercatat
+                untuk proyek relevan lainnya.
+              </Alert>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-neutral-600">Porsi cepat:</span>
+              {[25, 30, 50, 100].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  disabled={pct > sisaPersenDonasi}
+                  onClick={() => applyPct(pct)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    Number(persen) === pct
+                      ? "bg-primary-700 text-neutral-0"
+                      : "border border-neutral-100 bg-neutral-50 text-primary-900 hover:border-primary-500 disabled:opacity-40"
+                  }`}
+                >
+                  {pct}%
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                label="Persentase dari donasi (%)"
+                type="number"
+                min={1}
+                max={sisaPersenDonasi || 100}
+                value={persen}
+                onChange={(event) => applyPct(Number(event.target.value) || 0)}
+                helperText={`Sisa donasi: ${sisaPersenDonasi}%`}
+              />
+              <Input
+                label="Nominal (Rp)"
+                type="number"
+                min={0}
+                value={nominal}
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  setNominal(raw);
+                  const num = Number(raw) || 0;
+                  if (totalDonasiNominal > 0) {
+                    setPersen(String(Math.round((num / totalDonasiNominal) * 100)));
+                  }
+                }}
+                helperText={`Maks. ${formatRupiah(maxNominal)}`}
+                error={localError}
+              />
+            </div>
+
             <Input
-              label="Nominal (Rp)"
-              type="number"
-              min={0}
-              value={nominal}
-              onChange={(event) => setNominal(event.target.value)}
-              helperText={`Maksimal ${formatRupiah(maxNominal)} · sisa donasi ${formatRupiah(sisaDonasi)} · sisa RAB ${formatRupiah(sisaRab)}`}
-              error={localError}
+              label="Catatan alokasi (opsional)"
+              value={catatan}
+              onChange={(event) => setCatatan(event.target.value)}
+              placeholder="Contoh: 30% dana terikat untuk tahap awal"
             />
+
             {selectedRab ? (
               <p className="text-xs text-neutral-600">
                 Dana akan tercatat sebagai sumber dana RAB{" "}
@@ -1748,9 +2037,16 @@ function SumberDanaModal({
                     donasiId,
                     anggaranItemId,
                     nominal: value,
+                    persenDariDonasi:
+                      totalDonasiNominal > 0
+                        ? Math.round((value / totalDonasiNominal) * 100)
+                        : undefined,
+                    catatan: catatan.trim() || undefined,
                   });
                   setLocalError("");
                   setNominal("");
+                  setPersen("");
+                  setCatatan("");
                 }}
               >
                 Tautkan dana
@@ -1775,6 +2071,8 @@ function RealisasiModal({
   onSave,
   error,
   sumberDanaOptions,
+  anggaranItems,
+  presetRab,
 }: {
   open: boolean;
   onClose: () => void;
@@ -1785,28 +2083,53 @@ function RealisasiModal({
     penerima: string;
     uraian: string;
     buktiNama: string;
+    anggaranItemId?: string;
     alokasiItemId?: string;
   }) => void;
   error?: string;
   sumberDanaOptions: SumberDanaOption[];
+  anggaranItems: AnggaranItem[];
+  presetRab?: AnggaranItem | null;
 }) {
+  const matchingSources = presetRab
+    ? sumberDanaOptions.filter((item) => item.anggaranItemId === presetRab.id)
+    : sumberDanaOptions;
+  const effectiveSources =
+    matchingSources.length > 0 ? matchingSources : sumberDanaOptions;
+
   const [tanggal, setTanggal] = useState(demoToday);
+  const [anggaranItemId, setAnggaranItemId] = useState(
+    presetRab?.id ?? effectiveSources[0]?.anggaranItemId ?? anggaranItems[0]?.id ?? "",
+  );
   const [nominal, setNominal] = useState("");
-  const [kategori, setKategori] = useState("Operasional");
+  const [kategori, setKategori] = useState(presetRab?.kategori ?? "Operasional");
   const [penerima, setPenerima] = useState("");
-  const [uraian, setUraian] = useState("");
+  const [uraian, setUraian] = useState(
+    presetRab ? `Realisasi ${presetRab.uraian}` : "",
+  );
   const [bukti, setBukti] = useState("");
   const [alokasiItemId, setAlokasiItemId] = useState(
-    sumberDanaOptions[0]?.alokasiItemId ?? "",
+    matchingSources[0]?.alokasiItemId ??
+      (presetRab ? "" : effectiveSources[0]?.alokasiItemId ?? ""),
   );
   const [localError, setLocalError] = useState("");
   const selected = sumberDanaOptions.find(
     (item) => item.alokasiItemId === alokasiItemId,
   );
+  const selectedRab = anggaranItems.find((item) => item.id === anggaranItemId);
   const sisa = selected ? sisaAlokasiItem(selected.alokasiItemId) : 0;
 
   return (
-    <Modal open={open} onClose={onClose} title="Catat realisasi">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={presetRab ? `Catat realisasi — ${presetRab.uraian}` : "Catat realisasi"}
+      description={
+        presetRab
+          ? `Shortcut dari pos RAB ${presetRab.kategori} · total RAB ${formatRupiah(presetRab.total)}`
+          : undefined
+      }
+    >
       <div className="space-y-3">
         <Input
           label="Tanggal"
@@ -1814,13 +2137,39 @@ function RealisasiModal({
           value={tanggal}
           onChange={(e) => setTanggal(e.target.value)}
         />
+        {anggaranItems.length > 0 ? (
+          <Select
+            label="Pos Anggaran (RAB)"
+            value={anggaranItemId}
+            onChange={(e) => {
+              const nextRabId = e.target.value;
+              setAnggaranItemId(nextRabId);
+              const foundRab = anggaranItems.find((item) => item.id === nextRabId);
+              if (foundRab) {
+                setKategori(foundRab.kategori);
+              }
+              const matchedSource = sumberDanaOptions.find(
+                (item) => item.anggaranItemId === nextRabId,
+              );
+              setAlokasiItemId(matchedSource?.alokasiItemId ?? "");
+            }}
+          >
+            <option value="">Tanpa pos RAB spesifik</option>
+            {anggaranItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.kategori} — {item.uraian} ({formatRupiah(item.total)})
+              </option>
+            ))}
+          </Select>
+        ) : null}
         {sumberDanaOptions.length > 0 ? (
           <div className="space-y-1.5">
             <Select
-              label="Sumber dana (RAB)"
+              label="Sumber dana terhubung"
               value={alokasiItemId}
               onChange={(e) => setAlokasiItemId(e.target.value)}
             >
+              <option value="">Tanpa tautan sumber dana spesifik</option>
               {sumberDanaOptions.map((item) => (
                 <option key={item.alokasiItemId} value={item.alokasiItemId}>
                   {item.anggaranKategori} — {item.anggaranUraian} ·{" "}
@@ -1831,13 +2180,13 @@ function RealisasiModal({
             <p className="text-xs text-neutral-600">
               {selected
                 ? `Donatur ${selected.donaturNama} · ${fundClassMeta[selected.klasifikasi].label} · sisa alokasi ${formatRupiah(sisa)}`
-                : "Pilih sumber dana agar realisasi dapat ditelusuri ke donatur."}
+                : "Pilih sumber dana jika ingin ditelusuri langsung hingga donatur."}
             </p>
           </div>
         ) : (
-          <Alert tone="warning" title="Belum ada sumber dana">
-            Proyek ini belum memiliki alokasi dana disetujui. Realisasi akan
-            tercatat tanpa tautan ke RAB/donatur.
+          <Alert tone="warning" title="Belum ada sumber dana disetujui">
+            Proyek ini belum memiliki alokasi dana disetujui. Realisasi tetap
+            dapat dicatat pada pos RAB terkait.
           </Alert>
         )}
         <Input
@@ -1850,7 +2199,9 @@ function RealisasiModal({
           helperText={
             selected
               ? `Maksimal sisa sumber dana: ${formatRupiah(sisa)}`
-              : undefined
+              : selectedRab
+                ? `Total pos RAB: ${formatRupiah(selectedRab.total)}`
+                : undefined
           }
         />
         <Input
@@ -1891,10 +2242,6 @@ function RealisasiModal({
                 setLocalError("Nominal, penerima, dan uraian wajib diisi.");
                 return;
               }
-              if (sumberDanaOptions.length > 0 && !alokasiItemId) {
-                setLocalError("Pilih sumber dana (RAB) terlebih dahulu.");
-                return;
-              }
               if (selected && Number(nominal) > sisa) {
                 setLocalError(
                   `Nominal melebihi sisa sumber dana (${formatRupiah(sisa)}).`,
@@ -1908,6 +2255,7 @@ function RealisasiModal({
                 penerima: penerima.trim(),
                 uraian: uraian.trim(),
                 buktiNama: bukti || "bukti-belum-diunggah.pdf",
+                anggaranItemId: anggaranItemId || undefined,
                 alokasiItemId: alokasiItemId || undefined,
               });
               setLocalError("");
@@ -2100,16 +2448,18 @@ function DokumenModal({
   open,
   onClose,
   onSave,
+  initialJenis = "dokumentasi",
 }: {
   open: boolean;
   onClose: () => void;
+  initialJenis?: DokumenProyek["jenis"];
   onSave: (input: {
     jenis: DokumenProyek["jenis"];
     nama: string;
     ukuran: string;
   }) => void;
 }) {
-  const [jenis, setJenis] = useState<DokumenProyek["jenis"]>("dokumentasi");
+  const [jenis, setJenis] = useState<DokumenProyek["jenis"]>(initialJenis);
   const [nama, setNama] = useState("");
   const [ukuran, setUkuran] = useState("");
   const [error, setError] = useState("");
@@ -2122,6 +2472,7 @@ function DokumenModal({
           value={jenis}
           onChange={(e) => setJenis(e.target.value as DokumenProyek["jenis"])}
         >
+          <option value="proposal">Proposal proyek</option>
           <option value="rab">RAB</option>
           <option value="bukti">Bukti transaksi</option>
           <option value="laporan">Laporan akhir</option>

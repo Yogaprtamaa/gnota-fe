@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/components/layout/auth-context";
 import {
   RoleProvider,
@@ -16,14 +16,18 @@ const demoUsers: Record<Role, string> = {
   administrator: "Admin Yayasan",
   pengurus: "Pengurus",
   pelaksana: "Tim Pelaksana",
-  keuangan: "Staf Keuangan",
-  auditor: "Auditor Eksternal",
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   return (
-    <RoleProvider>
-      <Shell>{children}</Shell>
+    <RoleProvider
+      key={user?.role ?? "guest"}
+      initialRole={user?.role ?? "administrator"}
+    >
+      <Suspense fallback={null}>
+        <Shell>{children}</Shell>
+      </Suspense>
     </RoleProvider>
   );
 }

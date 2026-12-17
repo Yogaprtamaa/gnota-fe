@@ -65,7 +65,7 @@ export function RelawanView() {
   if (!readable) {
     return (
       <Alert tone="warning" title="Menu Relawan dibatasi">
-        Data relawan tidak tersedia untuk role Auditor.
+        Anda tidak memiliki akses untuk melihat data relawan.
       </Alert>
     );
   }

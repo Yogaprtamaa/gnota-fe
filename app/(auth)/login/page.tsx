@@ -1,27 +1,36 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 
-export const metadata = { title: "Masuk — GN-OTA" };
+export const metadata = { title: "Masuk" };
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-200 to-sky-300 p-4">
-      {/* Logo */}
-      <Link href="/" className="absolute top-8 left-8 inline-flex items-center gap-2">
-        <div className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center">
-          <span className="font-black text-white text-sm">G</span>
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-100 to-sky-200 p-4">
+      <Link
+        href="/"
+        className="absolute left-6 top-6 inline-flex items-center gap-2.5 sm:left-8 sm:top-8"
+      >
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-900">
+          <span className="text-xs font-bold tracking-wide text-accent-400">
+            OTA
+          </span>
         </div>
-        <span className="font-bold text-gray-800">GN-OTA</span>
+        <div>
+          <span className="block font-heading text-sm font-bold leading-tight text-primary-900">
+            Sistem Donasi Yayasan
+          </span>
+          <span className="block text-[11px] text-neutral-600">
+            Demo default: GN-OTA
+          </span>
+        </div>
       </Link>
 
-      {/* Main Card */}
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10">
-          {/* Header Icon */}
-          <div className="flex justify-center mb-8">
-            <div className="w-14 h-14 bg-sky-50 rounded-2xl flex items-center justify-center">
+        <div className="rounded-3xl bg-neutral-0 p-8 shadow-2xl sm:p-10">
+          <div className="mb-6 flex justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-100">
               <svg
-                className="w-7 h-7 text-gray-700"
+                className="h-7 w-7 text-primary-900"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -36,27 +45,20 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Heading */}
-          <h1 className="text-2xl font-bold text-center text-gray-800 mb-3">
+          <h1 className="mb-2 text-center font-heading text-2xl font-bold text-primary-900">
             Masuk ke Sistem
           </h1>
-          <p className="text-center text-gray-500 text-sm mb-8 leading-relaxed">
-            Platform pengelolaan donasi dan proyek untuk yayasan. Akses dashboard dengan aman.
+          <p className="mb-6 text-center text-sm leading-relaxed text-neutral-600">
+            Platform fleksibel pengelolaan donasi, proposal program, dan catatan
+            keuangan untuk yayasan.
           </p>
 
-          {/* Form */}
           <LoginForm />
-
-         
-
-          {/* Social Login */}
-         
         </div>
       </div>
 
-      {/* Decorative Elements */}
-      <div className="fixed top-0 right-0 w-96 h-96 bg-sky-300/20 rounded-full blur-3xl -z-10" />
-      <div className="fixed bottom-0 left-0 w-96 h-96 bg-white/20 rounded-full blur-3xl -z-10" />
+      <div className="fixed right-0 top-0 -z-10 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
+      <div className="fixed bottom-0 left-0 -z-10 h-96 w-96 rounded-full bg-neutral-0/40 blur-3xl" />
     </main>
   );
 }

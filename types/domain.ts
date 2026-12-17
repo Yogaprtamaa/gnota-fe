@@ -1,5 +1,4 @@
-export type Role =
-  "administrator" | "pengurus" | "pelaksana" | "keuangan" | "auditor";
+export type Role = "administrator" | "pengurus" | "pelaksana";
 
 export type DonorType = "perorangan" | "lembaga";
 
@@ -79,6 +78,8 @@ export interface Proyek {
   pembuat?: string;
   progress?: number;
   createdAt?: string;
+  proposalRingkasan?: string;
+  proposalFile?: string;
 }
 
 export interface User {
@@ -143,6 +144,8 @@ export interface Alokasi {
   donasiId: string;
   proyekId: string;
   nominal: number;
+  persenDariDonasi?: number;
+  catatan?: string;
   tanggal: string;
   status: "diusulkan" | "disetujui" | "ditolak";
   dibuatOleh: string;
@@ -216,7 +219,7 @@ export interface ProgresUpdate {
 export interface DokumenProyek {
   id: string;
   proyekId: string;
-  jenis: "rab" | "bukti" | "laporan" | "dokumentasi" | "lainnya";
+  jenis: "proposal" | "rab" | "bukti" | "laporan" | "dokumentasi" | "lainnya";
   nama: string;
   ukuran: string;
   diunggahOleh: string;

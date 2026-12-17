@@ -16,6 +16,9 @@ export const proyekSeed: Proyek[] = [
     pembuat: "usr-admin",
     progress: 62,
     createdAt: "2025-12-18",
+    proposalRingkasan:
+      "Proposal program pendampingan pendidikan penuh selama 1 tahun ajaran untuk 40 anak asuh dari keluarga prasejahtera di Jawa Barat.",
+    proposalFile: "proposal-beasiswa-angkatan-12.pdf",
   },
   {
     id: "prj-02",
@@ -59,11 +62,14 @@ export const proyekSeed: Proyek[] = [
     status: "diajukan",
     anggaran: 60_000_000,
     targetMulai: "2027-02-01",
-    targetSelesai: "2027-01-31",
+    targetSelesai: "2027-06-30",
     picId: "usr-pelaksana",
-    pembuat: "usr-admin",
+    pembuat: "usr-pelaksana",
     progress: 0,
     createdAt: "2026-11-04",
+    proposalRingkasan:
+      "Proposal pelatihan vokasi praktis selama 5 bulan untuk 60 pemuda putus sekolah lengkap dengan peralatan praktik dan sertifikasi.",
+    proposalFile: "proposal-pelatihan-keterampilan-pemuda.pdf",
   },
   {
     id: "prj-05",

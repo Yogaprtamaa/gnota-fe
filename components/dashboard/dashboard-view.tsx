@@ -89,25 +89,17 @@ export function DashboardView() {
   );
   const myProjects = proyekSeed.filter((item) => item.picId === "usr-pelaksana");
   const primaryHref =
-    role === "keuangan"
-      ? "/donasi/baru"
-      : role === "pengurus"
-        ? "/persetujuan"
-        : role === "pelaksana"
-          ? "/proyek"
-          : role === "auditor"
-            ? "/audit"
-            : "/proyek/baru";
+    role === "pengurus"
+      ? "/persetujuan"
+      : role === "pelaksana"
+        ? "/proyek/baru"
+        : "/donasi/baru";
   const primaryLabel =
-    role === "keuangan"
-      ? "Catat donasi"
-      : role === "pengurus"
-        ? "Buka persetujuan"
-        : role === "pelaksana"
-          ? "Proyek saya"
-          : role === "auditor"
-            ? "Buka audit"
-            : "Buat proyek";
+    role === "pengurus"
+      ? "Buka persetujuan"
+      : role === "pelaksana"
+        ? "Ajukan proyek & RAB"
+        : "Catat donasi";
 
   return (
     <div className="space-y-4">
@@ -118,14 +110,10 @@ export function DashboardView() {
           </h1>
           <p className="mt-2 text-sm text-neutral-600">
             {role === "pengurus"
-              ? "Tinjau pengajuan dan pantau proyek yang menunggu keputusan."
-              : role === "keuangan"
-                ? "Pantau penerimaan, realisasi, dan rekonsiliasi dana."
-                : role === "pelaksana"
-                  ? "Pantau proyek yang ditugaskan dan perbarui progres."
-                  : role === "auditor"
-                    ? "Akses baca dan ekspor jejak audit tanpa mengubah data."
-                    : "Pantau kelengkapan data, proyek, dan antrean persetujuan."}
+              ? "Tinjau proposal proyek, alokasi dana, dan realisasi yang menunggu keputusan."
+              : role === "pelaksana"
+                ? "Ajukan proposal & RAB, pantau proyek yang ditugaskan, dan catat realisasi."
+                : "Pantau donasi masuk, catatan keuangan, kelengkapan proyek, dan antrean persetujuan."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -185,12 +173,12 @@ export function DashboardView() {
         </Card>
       ) : null}
 
-      {role === "keuangan" ? (
+      {role === "administrator" ? (
         <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-heading text-lg font-semibold text-primary-900">
-                Ringkasan dana
+                Ringkasan catatan dana
               </h2>
               <p className="mt-1 text-sm text-neutral-600">
                 {pendingRealisasi.length} realisasi menunggu verifikasi ·{" "}
@@ -201,7 +189,7 @@ export function DashboardView() {
               href="/keuangan"
               className="text-sm font-medium text-primary-500 hover:text-primary-700"
             >
-              Buka keuangan →
+              Buka catatan keuangan →
             </Link>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -296,8 +284,7 @@ export function DashboardView() {
 
       {can.readOnly(role) ? (
         <Card className="p-4 text-sm text-neutral-800">
-          Mode Auditor: seluruh data hanya baca. Gunakan menu Audit untuk
-          mengekspor jejak perubahan.
+          Mode baca saja aktif.
         </Card>
       ) : null}
 

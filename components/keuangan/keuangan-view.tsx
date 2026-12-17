@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Link2, Lock, Plus, Unlock } from "lucide-react";
+import Link from "next/link";
+import { Download, Plus, Search } from "lucide-react";
 import { useRole } from "@/components/layout/role-context";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -18,8 +19,9 @@ import { downloadCsv } from "@/lib/csv";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import {
   buildBukuDana,
-  fundClasses,
   donasiSisa,
+  donasiSisaPersen,
+  fundClasses,
   ringkasanDana,
   sisaAnggaranItem,
   totalKomitmenAnggaran,
@@ -30,7 +32,10 @@ import {
   fundClassMeta,
   realizationStatusMeta,
 } from "@/lib/status";
-import { createAlokasiItem, listAlokasiItem } from "@/mocks/alokasi-item-store";
+import {
+  createAlokasiItem,
+  listAlokasiItem,
+} from "@/mocks/alokasi-item-store";
 import {
   createAlokasi,
   listAlokasi,
@@ -40,13 +45,7 @@ import { listAnggaran, totalAnggaran } from "@/mocks/anggaran";
 import { createApproval, listApproval } from "@/mocks/approval-store";
 import { logAudit } from "@/mocks/audit-store";
 import { listDonasi } from "@/mocks/donasi-store";
-import {
-  cocokkanBank,
-  listBank,
-  listPeriode,
-  setStatusPeriode,
-  tandaiSelisih,
-} from "@/mocks/periode-bank-store";
+import { listDonatur } from "@/mocks/donatur-store";
 import { listProyek } from "@/mocks/proyek-store";
 import { listRealisasi, setStatusRealisasi } from "@/mocks/realisasi-store";
 import type { FundClass } from "@/types/domain";
@@ -56,10 +55,12 @@ export function KeuanganView() {
   const { toast } = useToast();
   const actor = currentActor(role);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [modal, setModal] = useState<"alokasi" | "bank" | null>(null);
-  const [bankId, setBankId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [filterClass, setFilterClass] = useState<"semua" | FundClass>("semua");
-  const [filterPeriod, setFilterPeriod] = useState("semua");
+  const [filterTipe, setFilterTipe] = useState<
+    "semua" | "penerimaan" | "realisasi"
+  >("semua");
+  const [searchQuery, setSearchQuery] = useState("");
   const [alokasiError, setAlokasiError] = useState("");
 
   const refresh = () => setRefreshKey((key) => key + 1);
@@ -69,32 +70,36 @@ export function KeuanganView() {
   const summary = ringkasanDana();
   const alokasi = listAlokasi();
   const realisasi = listRealisasi();
-  const bank = listBank();
-  const periode = listPeriode();
   const proyek = listProyek();
   const approvals = listApproval();
   const donations = listDonasi();
+  const donaturMap = new Map(listDonatur().map((item) => [item.id, item]));
   const allowed = can.readFinance(role);
-  const readOnly = can.readOnly(role);
 
   if (!allowed) {
     return (
-      <Alert tone="warning" title="Menu Keuangan dibatasi">
-        Sesuai pemisahan tugas, menu Keuangan hanya untuk Keuangan, Pengurus,
-        dan Auditor. Administrator mengelola data dasar tanpa akses buku dana.
+      <Alert tone="warning" title="Menu Catatan Keuangan dibatasi">
+        Catatan Keuangan tersedia untuk Administrator dan Pengurus. Tim
+        Pelaksana dapat mencatat realisasi langsung dari tab Anggaran proyek.
       </Alert>
     );
   }
 
+  const needle = searchQuery.trim().toLowerCase();
   const filteredLedger = ledger.filter((entry) => {
     const matchClass =
       filterClass === "semua" || entry.klasifikasi === filterClass;
-    const matchPeriod =
-      filterPeriod === "semua" || entry.periodeId === filterPeriod;
-    return matchClass && matchPeriod;
+    const matchTipe = filterTipe === "semua" || entry.tipe === filterTipe;
+    const proyekJudul =
+      proyek.find((item) => item.id === entry.proyekId)?.judul ?? "";
+    const matchSearch =
+      !needle ||
+      entry.keterangan.toLowerCase().includes(needle) ||
+      entry.buktiNo.toLowerCase().includes(needle) ||
+      proyekJudul.toLowerCase().includes(needle);
+    return matchClass && matchTipe && matchSearch;
   });
 
-  const bankBelum = bank.filter((item) => item.status !== "cocok");
   const realisasiMenunggu = realisasi.filter(
     (item) => item.status === "diusulkan",
   );
@@ -108,75 +113,87 @@ export function KeuanganView() {
   );
 
   const proyekOptions = proyek.filter((item) =>
-    ["disetujui", "ditugaskan", "berjalan", "laporan_diajukan"].includes(
-      item.status,
-    ),
+    [
+      "diajukan",
+      "dalam_verifikasi",
+      "disetujui",
+      "ditugaskan",
+      "berjalan",
+      "laporan_diajukan",
+    ].includes(item.status),
   );
 
-  const exportLedger = () => {
+  const exportHistory = () => {
     downloadCsv(
-      "buku-dana",
+      "catatan-keuangan-historis",
       [
         "Tanggal",
-        "Tipe",
+        "Jenis",
         "Klasifikasi",
         "Keterangan",
         "Proyek",
         "Nominal",
-        "Bukti",
-        "Periode",
+        "Ref Bukti",
       ],
-      ledger.map((entry) => [
+      filteredLedger.map((entry) => [
         entry.tanggal,
-        entry.tipe,
+        entry.tipe === "penerimaan" ? "Dana Masuk" : "Realisasi",
         fundClassMeta[entry.klasifikasi].label,
         entry.keterangan,
         proyek.find((item) => item.id === entry.proyekId)?.judul ?? "",
         entry.nominal,
         entry.buktiNo,
-        entry.periodeId,
       ]),
     );
   };
 
-  const closePeriod = (id: string) => {
-    const unmatched = bank.filter((item) => item.status !== "cocok").length;
-    const pending = realisasi.filter(
-      (item) => item.status === "diusulkan",
-    ).length;
-    if (unmatched > 0 || pending > 0) {
-      toast(
-        `Tidak dapat menutup periode: ${unmatched} baris bank belum cocok, ${pending} realisasi menunggu verifikasi.`,
-        "warning",
-      );
-      return;
-    }
-    setStatusPeriode(id, "tertutup");
-    logAudit({
-      aktor: actor.nama,
-      role,
-      aksi: "Menutup periode fiskal",
-      entitas: "Periode",
-      entitasId: id,
-      detail: "Semua rekonsiliasi dan realisasi selesai.",
-    });
-    refresh();
-    toast("Periode ditutup dan data terkunci.", "success");
-  };
+  const historiTab = (
+    <div className="space-y-4">
+      <Alert tone="info" title="Catatan historis ringkas & krusial">
+        Menyimpan data keuangan inti (tanggal, klasifikasi, proyek/sumber,
+        nominal, dan referensi bukti) secara permanen di database tanpa beban
+        modul akuntansi/rekonsiliasi bank yang kompleks.
+      </Alert>
 
-  const bukuDanaTab = (
-    <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
+          <div className="relative w-full sm:w-60">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-600"
+              aria-hidden
+            />
+            <Input
+              aria-label="Cari catatan keuangan"
+              placeholder="Cari keterangan, proyek, bukti..."
+              className="pl-9"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </div>
+          <div className="w-40">
+            <Select
+              aria-label="Filter jenis transaksi"
+              value={filterTipe}
+              onChange={(event) =>
+                setFilterTipe(
+                  event.target.value as "semua" | "penerimaan" | "realisasi",
+                )
+              }
+            >
+              <option value="semua">Semua jenis</option>
+              <option value="penerimaan">Dana masuk</option>
+              <option value="realisasi">Dana keluar</option>
+            </Select>
+          </div>
           <div className="w-44">
             <Select
-              label="Klasifikasi"
+              aria-label="Filter klasifikasi"
               value={filterClass}
               onChange={(event) =>
                 setFilterClass(event.target.value as "semua" | FundClass)
               }
             >
-              <option value="semua">Semua</option>
+              <option value="semua">Semua klasifikasi</option>
               {fundClasses.map((item) => (
                 <option key={item} value={item}>
                   {fundClassMeta[item].label}
@@ -184,44 +201,29 @@ export function KeuanganView() {
               ))}
             </Select>
           </div>
-          <div className="w-44">
-            <Select
-              label="Periode"
-              value={filterPeriod}
-              onChange={(event) => setFilterPeriod(event.target.value)}
-            >
-              <option value="semua">Semua periode</option>
-              {periode.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-          </div>
         </div>
-        <Button variant="secondary" size="sm" onClick={exportLedger}>
+        <Button variant="secondary" size="sm" onClick={exportHistory}>
           <Download className="size-4" aria-hidden />
-          Ekspor buku dana
+          Ekspor CSV
         </Button>
       </div>
 
       {filteredLedger.length === 0 ? (
         <EmptyState
-          title="Belum ada mutasi"
-          description="Ubah filter periode atau klasifikasi."
+          title="Belum ada catatan keuangan"
+          description="Ubah filter pencarian atau klasifikasi."
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-neutral-100">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[740px] text-sm">
             <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-600">
               <tr>
                 <th className="px-4 py-3">Tanggal</th>
-                <th className="px-4 py-3">Keterangan</th>
+                <th className="px-4 py-3">Jenis</th>
+                <th className="px-4 py-3">Keterangan &amp; Proyek</th>
                 <th className="px-4 py-3">Klasifikasi</th>
-                <th className="px-4 py-3">Bukti</th>
-                <th className="px-4 py-3 text-right">Masuk</th>
-                <th className="px-4 py-3 text-right">Keluar</th>
-                <th className="px-4 py-3">Periode</th>
+                <th className="px-4 py-3">Ref Bukti</th>
+                <th className="px-4 py-3 text-right">Nominal</th>
               </tr>
             </thead>
             <tbody>
@@ -231,7 +233,17 @@ export function KeuanganView() {
                     {formatTanggal(entry.tanggal)}
                   </td>
                   <td className="px-4 py-3">
-                    <p>{entry.keterangan}</p>
+                    <Badge
+                      tone={entry.tipe === "penerimaan" ? "success" : "info"}
+                      size="sm"
+                    >
+                      {entry.tipe === "penerimaan" ? "Masuk" : "Keluar"}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-primary-900">
+                      {entry.keterangan}
+                    </p>
                     {entry.proyekId ? (
                       <p className="text-xs text-neutral-600">
                         {
@@ -242,25 +254,25 @@ export function KeuanganView() {
                     ) : null}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone={fundClassMeta[entry.klasifikasi].tone}>
+                    <Badge
+                      tone={fundClassMeta[entry.klasifikasi].tone}
+                      size="sm"
+                    >
                       {fundClassMeta[entry.klasifikasi].label}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-xs text-neutral-600">
+                  <td className="px-4 py-3 text-xs tabular-nums text-neutral-600">
                     {entry.buktiNo}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-success">
-                    {entry.tipe === "penerimaan"
-                      ? formatRupiah(entry.nominal)
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-primary-900">
-                    {entry.tipe === "realisasi"
-                      ? formatRupiah(entry.nominal)
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-neutral-600">
-                    {entry.periodeId}
+                  <td
+                    className={`px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap ${
+                      entry.tipe === "penerimaan"
+                        ? "text-success"
+                        : "text-primary-900"
+                    }`}
+                  >
+                    {entry.tipe === "penerimaan" ? "+" : "-"}
+                    {formatRupiah(entry.nominal)}
                   </td>
                 </tr>
               ))}
@@ -268,10 +280,6 @@ export function KeuanganView() {
           </table>
         </div>
       )}
-      <p className="text-xs text-neutral-600">
-        Buku dana append-only. Koreksi dilakukan lewat entri koreksi baru, bukan
-        menghapus riwayat.
-      </p>
     </div>
   );
 
@@ -279,14 +287,15 @@ export function KeuanganView() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-neutral-600">
-          Alokasi menghubungkan donasi terverifikasi ke proyek. Pengajuan
-          disetujui Pengurus.
+          Menghubungkan donasi terverifikasi ke proyek/RAB. Dana terikat dapat
+          dialokasikan sebagian (mis. 30%) agar sisa saldo dapat dipakai proyek
+          lain.
         </p>
         {can.manageFinance(role) ? (
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => setModal("alokasi")}
+            onClick={() => setModalOpen(true)}
           >
             <Plus className="size-4" aria-hidden />
             Ajukan alokasi
@@ -326,7 +335,22 @@ export function KeuanganView() {
                       {donasi?.id.toUpperCase() ?? item.donasiId} →{" "}
                       {target?.judul ?? item.proyekId}
                     </p>
-                    <Badge tone={meta.tone}>{meta.label}</Badge>
+                    <Badge tone={meta.tone} size="sm">
+                      {meta.label}
+                    </Badge>
+                    {donasi ? (
+                      <Badge
+                        tone={fundClassMeta[donasi.klasifikasi].tone}
+                        size="sm"
+                      >
+                        {fundClassMeta[donasi.klasifikasi].label}
+                      </Badge>
+                    ) : null}
+                    {item.persenDariDonasi ? (
+                      <Badge tone="neutral" size="sm">
+                        {item.persenDariDonasi}% dari donasi
+                      </Badge>
+                    ) : null}
                   </div>
                   <p className="mt-1 text-xs text-neutral-600">
                     {formatTanggal(item.tanggal)} · diajukan {item.dibuatOleh}
@@ -335,8 +359,13 @@ export function KeuanganView() {
                     RAB:{" "}
                     {rabItems.length > 0
                       ? rabItems.join(", ")
-                      : "belum ditautkan"}
+                      : "alokasi tingkat proyek"}
                   </p>
+                  {item.catatan ? (
+                    <p className="mt-1 text-xs text-neutral-800">
+                      {item.catatan}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-3">
                   <p className="font-semibold tabular-nums text-primary-900">
@@ -388,12 +417,15 @@ export function KeuanganView() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-neutral-600">
-          {realisasiMenunggu.length} realisasi menunggu verifikasi Keuangan.
-          Persetujuan akhir dilakukan Pengurus.
+          {realisasiMenunggu.length} realisasi menunggu verifikasi. Persetujuan
+          akhir dilakukan Pengurus.
         </p>
-        <a href="/persetujuan" className="text-sm font-medium text-primary-500">
+        <Link
+          href="/persetujuan"
+          className="text-sm font-medium text-primary-500 hover:text-primary-700"
+        >
           Buka antrean persetujuan →
-        </a>
+        </Link>
       </div>
       {realisasi.length === 0 ? (
         <EmptyState title="Belum ada realisasi" />
@@ -402,14 +434,11 @@ export function KeuanganView() {
           {realisasi.map((item) => {
             const meta = realizationStatusMeta[item.status];
             const target = proyek.find((row) => row.id === item.proyekId);
+            const rab = item.anggaranItemId
+              ? listAnggaran().find((row) => row.id === item.anggaranItemId)
+              : undefined;
             const bisaVerifikasi =
-              can.verifyRealisasi(role) &&
-              item.status === "diusulkan" &&
-              item.pencatat !== actor.nama;
-            const makerSama =
-              can.verifyRealisasi(role) &&
-              item.status === "diusulkan" &&
-              item.pencatat === actor.nama;
+              can.verifyRealisasi(role) && item.status === "diusulkan";
             return (
               <li
                 key={item.id}
@@ -421,24 +450,21 @@ export function KeuanganView() {
                       <p className="font-medium text-primary-900">
                         {item.uraian}
                       </p>
-                      <Badge tone={meta.tone}>{meta.label}</Badge>
+                      <Badge tone={meta.tone} size="sm">
+                        {meta.label}
+                      </Badge>
                     </div>
                     <p className="mt-1 text-xs text-neutral-600">
-                      {target?.judul} · {formatTanggal(item.tanggal)} · pencatat{" "}
-                      {item.pencatat}
+                      {target?.judul}
+                      {rab ? ` · RAB: ${rab.uraian}` : ""} ·{" "}
+                      {formatTanggal(item.tanggal)} · pencatat {item.pencatat}
                       {item.verifikator
                         ? ` · verifikator ${item.verifikator}`
                         : ""}
                     </p>
                     <p className="mt-1 text-xs text-neutral-600">
-                      Bukti {item.buktiNama}
+                      Bukti: {item.buktiNama}
                     </p>
-                    {makerSama ? (
-                      <p className="mt-2 text-xs text-warning">
-                        Anda pencatat realisasi ini. Verifikasi harus dilakukan
-                        pengguna Keuangan lain (maker-checker).
-                      </p>
-                    ) : null}
                   </div>
                   <div className="text-right">
                     <p className="font-semibold tabular-nums text-primary-900">
@@ -500,184 +526,21 @@ export function KeuanganView() {
     </div>
   );
 
-  const rekonsiliasiTab = (
-    <div className="space-y-3">
-      {bankBelum.length > 0 ? (
-        <Alert
-          tone="warning"
-          title={`${bankBelum.length} baris bank belum cocok`}
-        >
-          Cocokkan mutasi bank dengan donasi tercatat sebelum menutup periode.
-        </Alert>
-      ) : (
-        <Alert tone="success" title="Semua baris bank cocok">
-          Rekonsiliasi selesai untuk data demo.
-        </Alert>
-      )}
-      <div className="overflow-x-auto rounded-2xl border border-neutral-100">
-        <table className="w-full min-w-[680px] text-sm">
-          <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-600">
-            <tr>
-              <th className="px-4 py-3">Tanggal</th>
-              <th className="px-4 py-3">Keterangan bank</th>
-              <th className="px-4 py-3 text-right">Nominal</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bank.map((item) => (
-              <tr key={item.id} className="border-t border-neutral-100">
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {formatTanggal(item.tanggal)}
-                </td>
-                <td className="px-4 py-3">{item.keterangan}</td>
-                <td className="px-4 py-3 text-right tabular-nums">
-                  {formatRupiah(item.nominal)}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge
-                    tone={
-                      item.status === "cocok"
-                        ? "success"
-                        : item.status === "selisih"
-                          ? "danger"
-                          : "warning"
-                    }
-                  >
-                    {item.status === "cocok"
-                      ? "Cocok"
-                      : item.status === "selisih"
-                        ? "Selisih"
-                        : "Belum cocok"}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3">
-                  {item.status !== "cocok" && can.reconcile(role) ? (
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => {
-                          setBankId(item.id);
-                          setModal("bank");
-                        }}
-                      >
-                        <Link2 className="size-3.5" aria-hidden />
-                        Cocokkan
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          tandaiSelisih(item.id);
-                          refresh();
-                          toast("Baris ditandai selisih.", "info");
-                        }}
-                      >
-                        Selisih
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className="text-right text-xs text-neutral-600">
-                      {item.donasiId
-                        ? donations
-                            .find((row) => row.id === item.donasiId)
-                            ?.id.toUpperCase()
-                        : "—"}
-                    </p>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-
-  const periodeTab = (
-    <div className="space-y-3">
-      {periode.map((item) => (
-        <div
-          key={item.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-100 p-4"
-        >
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium text-primary-900">{item.label}</p>
-              <Badge tone={item.status === "terbuka" ? "success" : "neutral"}>
-                {item.status === "terbuka" ? "Terbuka" : "Tertutup"}
-              </Badge>
-            </div>
-            <p className="mt-1 text-xs text-neutral-600">
-              {formatTanggal(item.mulai)} – {formatTanggal(item.selesai)}
-            </p>
-          </div>
-          {can.closePeriod(role) ? (
-            item.status === "terbuka" ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => closePeriod(item.id)}
-              >
-                <Lock className="size-4" aria-hidden />
-                Tutup periode
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setStatusPeriode(item.id, "terbuka");
-                  logAudit({
-                    aktor: actor.nama,
-                    role,
-                    aksi: "Membuka kembali periode",
-                    entitas: "Periode",
-                    entitasId: item.id,
-                    detail: "Periode dibuka kembali oleh Keuangan.",
-                  });
-                  refresh();
-                  toast("Periode dibuka kembali.", "info");
-                }}
-              >
-                <Unlock className="size-4" aria-hidden />
-                Buka kembali
-              </Button>
-            )
-          ) : null}
-        </div>
-      ))}
-      <p className="text-xs text-neutral-600">
-        Penutupan periode memerlukan seluruh mutasi bank cocok dan realisasi
-        terverifikasi.
-      </p>
-    </div>
-  );
-
   return (
     <div className="space-y-5">
-      {readOnly ? (
-        <Alert tone="info" title="Mode Auditor">
-          Anda dapat melihat dan mengekspor data tanpa mengubahnya. Data
-          penerima manfaat disamarkan.
-        </Alert>
-      ) : null}
-
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-primary-700 bg-primary-700 p-5 text-neutral-0">
           <p className="text-xs uppercase tracking-wide text-sky-100">
-            Total penerimaan
+            Total dana masuk
           </p>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums">
             {formatRupiah(totalMasuk)}
           </p>
-          <p className="mt-1 text-xs text-sky-100">Semua klasifikasi dana</p>
+          <p className="mt-1 text-xs text-sky-100">Tercatat &amp; terverifikasi</p>
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase tracking-wide text-neutral-600">
-            Total realisasi
+            Total terealisasi
           </p>
           <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-primary-900">
             {formatRupiah(totalKeluar)}
@@ -703,34 +566,37 @@ export function KeuanganView() {
 
       <Card className="p-5">
         <Tabs
-          defaultKey="buku"
+          defaultKey="histori"
           items={[
-            { key: "buku", label: "Buku Dana", content: bukuDanaTab },
+            {
+              key: "histori",
+              label: `Catatan Historis (${ledger.length})`,
+              content: historiTab,
+            },
             {
               key: "alokasi",
-              label: `Alokasi (${alokasi.filter((item) => item.status === "diusulkan").length})`,
+              label: `Alokasi Dana (${alokasi.filter((item) => item.status === "diusulkan").length})`,
               content: alokasiTab,
             },
             {
               key: "realisasi",
-              label: `Realisasi (${realisasiMenunggu.length})`,
+              label: `Verifikasi Realisasi (${realisasiMenunggu.length})`,
               content: realisasiTab,
             },
-            {
-              key: "bank",
-              label: `Rekonsiliasi (${bankBelum.length})`,
-              content: rekonsiliasiTab,
-            },
-            { key: "periode", label: "Periode", content: periodeTab },
           ]}
         />
       </Card>
 
       <AlokasiModal
-        key={`alokasi-${modal ?? "closed"}`}
-        open={modal === "alokasi"}
-        onClose={() => setModal(null)}
-        donations={donations}
+        key={`alokasi-${modalOpen ? "open" : "closed"}`}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        donations={donations.map((item) => ({
+          ...item,
+          donaturNama: donaturMap.get(item.donaturId)?.anonim
+            ? "Hamba Allah"
+            : (donaturMap.get(item.donaturId)?.nama ?? "-"),
+        }))}
         proyekOptions={proyekOptions}
         error={alokasiError}
         onSave={({ anggaranItemId, ...input }) => {
@@ -749,9 +615,11 @@ export function KeuanganView() {
             tipe: "alokasi",
             objekId: created.id,
             judul: `Alokasi ${input.donasiId.toUpperCase()}`,
-            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")} ke proyek${
-              anggaranItem ? ` untuk RAB ${anggaranItem.uraian}` : ""
-            }.`,
+            ringkasan: `Alokasi Rp${input.nominal.toLocaleString("id-ID")}${
+              input.persenDariDonasi
+                ? ` (${input.persenDariDonasi}% dari donasi)`
+                : ""
+            } ke proyek${anggaranItem ? ` untuk RAB ${anggaranItem.uraian}` : ""}.`,
             pemohon: actor.nama,
           });
           logAudit({
@@ -760,41 +628,14 @@ export function KeuanganView() {
             aksi: "Mengajukan alokasi",
             entitas: "Alokasi",
             entitasId: created.id,
-            detail: `Donasi ${input.donasiId} ke ${input.proyekId}${
+            detail: `Donasi ${input.donasiId} (${input.persenDariDonasi ?? "-"}%) ke ${input.proyekId}${
               anggaranItem ? ` untuk RAB ${anggaranItem.uraian}` : ""
             }.`,
           });
           setAlokasiError("");
-          setModal(null);
+          setModalOpen(false);
           refresh();
           toast("Alokasi diajukan ke Pengurus.", "success");
-        }}
-      />
-
-      <BankModal
-        key={`bank-${bankId ?? "closed"}`}
-        open={modal === "bank" && Boolean(bankId)}
-        onClose={() => {
-          setModal(null);
-          setBankId(null);
-        }}
-        bank={bank.find((item) => item.id === bankId)}
-        donations={donations}
-        onSave={(donasiId) => {
-          if (!bankId) return;
-          cocokkanBank(bankId, donasiId);
-          logAudit({
-            aktor: actor.nama,
-            role,
-            aksi: "Mencocokkan mutasi bank",
-            entitas: "Baris bank",
-            entitasId: bankId,
-            detail: `Dicocokkan dengan donasi ${donasiId}.`,
-          });
-          setModal(null);
-          setBankId(null);
-          refresh();
-          toast("Mutasi bank dicocokkan.", "success");
         }}
       />
     </div>
@@ -815,6 +656,8 @@ function AlokasiModal({
     donasiId: string;
     proyekId: string;
     nominal: number;
+    persenDariDonasi?: number;
+    catatan?: string;
     anggaranItemId: string;
   }) => void;
   donations: {
@@ -822,6 +665,7 @@ function AlokasiModal({
     nominal: number;
     status: string;
     klasifikasi: FundClass;
+    donaturNama: string;
   }[];
   proyekOptions: { id: string; judul: string }[];
   error?: string;
@@ -839,9 +683,14 @@ function AlokasiModal({
   const [anggaranItemId, setAnggaranItemId] = useState(
     anggaranItems[0]?.id ?? "",
   );
+  const [persen, setPersen] = useState("");
   const [nominal, setNominal] = useState("");
+  const [catatan, setCatatan] = useState("");
   const [localError, setLocalError] = useState("");
+
+  const selectedDonasi = available.find((item) => item.id === donasiId);
   const sisa = donasiId ? donasiSisa(donasiId) : 0;
+  const sisaPersen = donasiId ? donasiSisaPersen(donasiId) : 0;
   const sisaRab = anggaranItemId ? sisaAnggaranItem(anggaranItemId) : 0;
   const selectedRab = anggaranItems.find((item) => item.id === anggaranItemId);
   const danaSiapAlokasi = available.reduce(
@@ -855,12 +704,28 @@ function AlokasiModal({
   );
   const gapRab = Math.max(totalRabProyek - komitmenRab, 0);
 
+  const applyPct = (pct: number) => {
+    if (!selectedDonasi || selectedDonasi.nominal <= 0) return;
+    const rawNominal = Math.round((selectedDonasi.nominal * pct) / 100);
+    const maxAllowed = anggaranItemId ? Math.min(sisa, sisaRab) : sisa;
+    const clamped = Math.min(rawNominal, maxAllowed);
+    const actualPct = Math.round((clamped / selectedDonasi.nominal) * 100);
+    setPersen(String(actualPct));
+    setNominal(String(clamped));
+    if (selectedDonasi.klasifikasi === "terikat" && actualPct < 100) {
+      setCatatan(
+        `Alokasi parsial ${actualPct}% dari dana terikat; sisa ${Math.max(sisaPersen - actualPct, 0)}% tersedia untuk proyek lain.`,
+      );
+    }
+    setLocalError("");
+  };
+
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Ajukan alokasi dana"
-      description="Hanya donasi terverifikasi dengan saldo tersisa yang dapat dialokasikan."
+      description="Mendukung alokasi parsial (mis. 30% dana terikat) agar dana dapat didistribusikan secara fleksibel."
     >
       <div className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-3">
@@ -895,6 +760,7 @@ function AlokasiModal({
           onChange={(event) => {
             setDonasiId(event.target.value);
             setNominal("");
+            setPersen("");
           }}
         >
           {available.length === 0 ? (
@@ -902,7 +768,9 @@ function AlokasiModal({
           ) : null}
           {available.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.id.toUpperCase()} · sisa {formatRupiah(donasiSisa(item.id))}
+              {item.id.toUpperCase()} · {item.donaturNama} (
+              {fundClassMeta[item.klasifikasi].label}) · sisa{" "}
+              {donasiSisaPersen(item.id)}% ({formatRupiah(donasiSisa(item.id))})
             </option>
           ))}
         </Select>
@@ -914,6 +782,7 @@ function AlokasiModal({
             setProyekId(nextProyekId);
             setAnggaranItemId(listAnggaran(nextProyekId)[0]?.id ?? "");
             setNominal("");
+            setPersen("");
           }}
         >
           {proyekOptions.map((item) => (
@@ -923,45 +792,95 @@ function AlokasiModal({
           ))}
         </Select>
         {anggaranItems.length > 0 ? (
-          <div className="space-y-1.5">
-            <Select
-              label="Item RAB"
-              value={anggaranItemId}
-              onChange={(event) => {
-                setAnggaranItemId(event.target.value);
-                setNominal("");
-              }}
-            >
-              {anggaranItems.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.kategori} — {item.uraian} · sisa{" "}
-                  {formatRupiah(sisaAnggaranItem(item.id))}
-                </option>
-              ))}
-            </Select>
-            <p className="text-xs text-neutral-600">
-              Alokasi akan dicatat sebagai sumber dana untuk item RAB ini.
-            </p>
-          </div>
+          <Select
+            label="Item RAB"
+            value={anggaranItemId}
+            onChange={(event) => {
+              setAnggaranItemId(event.target.value);
+              setNominal("");
+              setPersen("");
+            }}
+          >
+            {anggaranItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.kategori} — {item.uraian} · sisa{" "}
+                {formatRupiah(sisaAnggaranItem(item.id))}
+              </option>
+            ))}
+          </Select>
         ) : (
           <Alert tone="info" title="Proyek belum memiliki RAB">
-            Alokasi tetap dapat diajukan, tetapi belum bisa ditautkan ke item
-            RAB.
+            Alokasi tetap dapat diajukan di tingkat proyek.
           </Alert>
         )}
+
+        {selectedDonasi?.klasifikasi === "terikat" ? (
+          <Alert tone="info" title="Alokasi parsial dana terikat">
+            Dana terikat dapat dialokasikan sebagian (mis. 30%) sesuai porsi
+            yang disepakati; sisa saldo tetap bisa ditugaskan ke proyek lain.
+          </Alert>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-neutral-600">Porsi cepat:</span>
+          {[25, 30, 50, 100].map((pct) => (
+            <button
+              key={pct}
+              type="button"
+              disabled={pct > sisaPersen}
+              onClick={() => applyPct(pct)}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                Number(persen) === pct
+                  ? "bg-primary-700 text-neutral-0"
+                  : "border border-neutral-100 bg-neutral-50 text-primary-900 hover:border-primary-500 disabled:opacity-40"
+              }`}
+            >
+              {pct}%
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            label="Persentase (%)"
+            type="number"
+            min={1}
+            max={sisaPersen || 100}
+            value={persen}
+            onChange={(event) => applyPct(Number(event.target.value) || 0)}
+            helperText={`Tersedia maks. ${sisaPersen}%`}
+          />
+          <Input
+            label="Nominal (Rp)"
+            type="number"
+            min={0}
+            value={nominal}
+            onChange={(event) => {
+              const raw = event.target.value;
+              setNominal(raw);
+              const num = Number(raw) || 0;
+              if (selectedDonasi && selectedDonasi.nominal > 0) {
+                setPersen(
+                  String(Math.round((num / selectedDonasi.nominal) * 100)),
+                );
+              }
+            }}
+            helperText={
+              selectedRab
+                ? `Sisa donasi ${formatRupiah(sisa)} · sisa RAB ${formatRupiah(sisaRab)}`
+                : `Sisa donasi: ${formatRupiah(sisa)}`
+            }
+            error={error || localError}
+          />
+        </div>
+
         <Input
-          label="Nominal (Rp)"
-          type="number"
-          min={0}
-          value={nominal}
-          onChange={(event) => setNominal(event.target.value)}
-          helperText={
-            selectedRab
-              ? `Sisa donasi: ${formatRupiah(sisa)} · sisa RAB ${selectedRab.uraian}: ${formatRupiah(sisaRab)}`
-              : `Sisa donasi: ${formatRupiah(sisa)}`
-          }
-          error={error || localError}
+          label="Catatan (opsional)"
+          value={catatan}
+          onChange={(event) => setCatatan(event.target.value)}
+          placeholder="Mis. 30% dana terikat untuk tahap awal"
         />
+
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Batal
@@ -989,79 +908,20 @@ function AlokasiModal({
                 donasiId,
                 proyekId,
                 nominal: value,
+                persenDariDonasi:
+                  selectedDonasi && selectedDonasi.nominal > 0
+                    ? Math.round((value / selectedDonasi.nominal) * 100)
+                    : undefined,
+                catatan: catatan.trim() || undefined,
                 anggaranItemId,
               });
               setLocalError("");
               setNominal("");
+              setPersen("");
+              setCatatan("");
             }}
           >
             Ajukan
-          </Button>
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function BankModal({
-  open,
-  onClose,
-  onSave,
-  bank,
-  donations,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSave: (donasiId: string) => void;
-  bank?: {
-    id: string;
-    nominal: number;
-    keterangan: string;
-    donasiId?: string;
-  };
-  donations: { id: string; nominal: number; tanggal: string }[];
-}) {
-  const suggestions = donations.filter(
-    (item) => item.nominal === bank?.nominal,
-  );
-  const [donasiId, setDonasiId] = useState(
-    bank?.donasiId ?? suggestions[0]?.id ?? donations[0]?.id ?? "",
-  );
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Cocokkan mutasi bank"
-      description={
-        bank ? `${bank.keterangan} · ${formatRupiah(bank.nominal)}` : undefined
-      }
-    >
-      <div className="space-y-3">
-        <Select
-          label="Donasi terkait"
-          value={donasiId}
-          onChange={(event) => setDonasiId(event.target.value)}
-        >
-          {donations.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.id.toUpperCase()} · {formatRupiah(item.nominal)} ·{" "}
-              {formatTanggal(item.tanggal)}
-            </option>
-          ))}
-        </Select>
-        {suggestions.length > 0 ? (
-          <p className="text-xs text-neutral-600">
-            Saran otomatis berdasarkan nominal:{" "}
-            {suggestions.map((item) => item.id.toUpperCase()).join(", ")}.
-          </p>
-        ) : null}
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            Batal
-          </Button>
-          <Button disabled={!donasiId} onClick={() => onSave(donasiId)}>
-            Cocokkan
           </Button>
         </div>
       </div>

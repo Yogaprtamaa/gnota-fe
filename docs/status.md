@@ -1,6 +1,6 @@
 # Status Pengerjaan — Demo UI GN-OTA
 
-Diperbarui: 11 November 2026
+Diperbarui: 17 Desember 2026
 
 Pembagian Dev A/Dev B sudah selesai dan tidak berlaku lagi. Seluruh file dikelola bersama. Dokumen ini menggantikan `split-task.md` sebagai acuan status.
 
@@ -13,13 +13,13 @@ Pembagian Dev A/Dev B sudah selesai dan tidak berlaku lagi. Seluruh file dikelol
 | Dashboard role-aware | Selesai | `components/dashboard/*`, panel khusus per role |
 | Donatur CRUD (list, cari, pagination, tambah, ubah, hapus guard) | Selesai | `components/donatur/*`, guard jika ada donasi |
 | Donasi (list, filter, verifikasi, catat, export, bukti, duplikat warning) | Selesai | `components/donasi/*`, multi-proyek, dana_abadi restriction |
-| **Proyek (list, create, edit, detail 6 tab, aksi submit/approve/assign/close)** | **Selesai** | `/proyek/**`, `components/proyek/*`, approval wirings |
+| **Proyek (list, create + Proposal/RAB/penugasan dana parsial, edit, detail + shortcut realisasi di RAB)** | **Selesai** | `/proyek/**`, `components/proyek/*`, approval wirings |
 | **Persetujuan (antrean, modal, export, approve/reject handlers)** | **Selesai** | `/persetujuan`, `approval-queue.tsx`, decision effects wired |
-| **Keuangan (5 tab: buku dana, alokasi, realisasi, rekonsiliasi, periode)** | **Selesai** | `/keuangan`, `keuangan-view.tsx`, maker-checker, export |
-| **Laporan (ringkasan, dokumen, export)** | **Selesai** | `/laporan`, `laporan-view.tsx` |
-| **Audit (append-only, filter, export, role gating)** | **Selesai** | `/audit`, `audit-view.tsx` |
-| **Relawan (kebutuhan, lowongan, pelamar, public daftar)** | **Selesai** | `/relawan/**`, form publik `/relawan/daftar/[id]` |
-| **Pengguna (CRUD, role change audit, active toggle)** | **Selesai** | `/pengguna`, user-management.tsx |
+| **Catatan Keuangan (3 tab ringkas: catatan historis krusial, alokasi parsial, verifikasi realisasi)** | **Selesai** | `/keuangan`, `keuangan-view.tsx`, export CSV |
+| **Laporan (ringkasan, dokumen, dana donatur, export)** | **Selesai** | `/laporan`, `laporan-view.tsx`, `laporan-dana-donatur.tsx` |
+| **Riwayat Aktivitas (filter, export untuk Admin & Pengurus)** | **Selesai** | `/audit`, `audit-view.tsx` |
+| **Relawan (prototyping lowongan, pelamar, form publik)** | **Selesai** | `/relawan/**`, form publik `/relawan/daftar/[id]` |
+| **Pengguna & Profil Yayasan (3 role inti + konfigurasi multi-yayasan)** | **Selesai** | `/pengguna`, `user-management.tsx`, `lib/org-config.ts` |
 | Auth (login demo, forgot password, role select) | Selesai | `/login`, `/lupa-password`, topbar role select |
 | Keterbacaan + responsif 390px | Selesai | Chrome headless test, no horizontal overflow |
 | Lint + build | Selesai | `pnpm lint` bersih, `pnpm build` 24 route lolos, ○ static ◐ partial prerender |

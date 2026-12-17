@@ -4,8 +4,8 @@ const seed: AuditLog[] = [
   {
     id: "aud-01",
     waktu: "2026-11-08 14:22",
-    aktor: "Nur Aini",
-    role: "keuangan",
+    aktor: "Sari Wulandari",
+    role: "administrator",
     aksi: "Mengajukan realisasi",
     entitas: "Realisasi",
     entitasId: "rlz-01",

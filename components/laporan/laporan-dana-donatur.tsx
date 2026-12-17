@@ -165,8 +165,7 @@ export function LaporanDanaDonatur() {
   if (!allowed) {
     return (
       <Alert tone="warning" title="Laporan dana donatur dibatasi">
-        Laporan ini hanya tersedia untuk Administrator, Pengurus, Keuangan, dan
-        Auditor.
+        Laporan ini hanya tersedia untuk Administrator dan Pengurus.
       </Alert>
     );
   }

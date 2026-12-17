@@ -1,17 +1,22 @@
 "use client";
 
+import { useOrg } from "@/components/layout/org-context";
+
 export function DemoAccounts() {
+  const { org } = useOrg();
   const accounts = [
-    { name: "Admin", email: "admin@gnota.or.id" },
-    { name: "Keuangan", email: "keuangan@gnota.or.id" },
-    { name: "Pengurus", email: "pengurus@gnota.or.id" },
-    { name: "Pelaksana", email: "pelaksana@gnota.or.id" },
-    { name: "Auditor", email: "auditor@gnota.or.id" },
+    { name: "Administrator", email: `admin@${org.domainEmail}` },
+    { name: "Pengurus", email: `pengurus@${org.domainEmail}` },
+    { name: "Tim Pelaksana", email: `pelaksana@${org.domainEmail}` },
   ];
 
   const fillCredentials = (email: string) => {
-    const emailInput = document.querySelector('input[type="email"]') as HTMLInputElement;
-    const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement;
+    const emailInput = document.querySelector(
+      'input[type="email"]',
+    ) as HTMLInputElement;
+    const passwordInput = document.querySelector(
+      'input[type="password"]',
+    ) as HTMLInputElement;
     if (emailInput) emailInput.value = email;
     if (passwordInput) passwordInput.value = "password";
     emailInput?.focus();
@@ -19,32 +24,27 @@ export function DemoAccounts() {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-neutral-700 uppercase tracking-wide">
-        Demo Accounts:
+      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+        Akun Demo (3 Role):
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        {accounts.slice(0, 4).map((account) => (
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {accounts.map((account) => (
           <button
             key={account.email}
             type="button"
             onClick={() => fillCredentials(account.email)}
-            className="text-left px-3 py-2 text-sm rounded-lg bg-neutral-50 hover:bg-primary-50 border border-neutral-200 hover:border-primary-300 transition-all duration-200"
+            className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2 text-left text-sm transition-all duration-200 hover:border-primary-500 hover:bg-primary-50"
           >
-            <p className="font-medium text-neutral-900">{account.name}</p>
-            <p className="text-xs text-neutral-600">{account.email.split("@")[0]}@</p>
+            <p className="font-medium text-primary-900">{account.name}</p>
+            <p className="truncate text-xs text-neutral-600">{account.email}</p>
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        onClick={() => fillCredentials(accounts[4].email)}
-        className="w-full text-left px-3 py-2 text-sm rounded-lg bg-neutral-50 hover:bg-primary-50 border border-neutral-200 hover:border-primary-300 transition-all duration-200"
-      >
-        <p className="font-medium text-neutral-900">{accounts[4].name}</p>
-        <p className="text-xs text-neutral-600">{accounts[4].email}</p>
-      </button>
-      <p className="text-center text-xs text-neutral-600 pt-2">
-        Password: <code className="font-mono bg-neutral-100 px-2 py-0.5 rounded text-xs">password</code>
+      <p className="pt-2 text-center text-xs text-neutral-600">
+        Kata sandi:{" "}
+        <code className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs">
+          password
+        </code>
       </p>
     </div>
   );

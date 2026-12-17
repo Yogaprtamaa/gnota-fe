@@ -25,9 +25,8 @@ export function AuditView() {
 
   if (!readable) {
     return (
-      <Alert tone="warning" title="Audit log dibatasi">
-        Audit log hanya tersedia untuk Administrator, Pengurus, Keuangan, dan
-        Auditor.
+      <Alert tone="warning" title="Riwayat aktivitas dibatasi">
+        Riwayat aktivitas hanya tersedia untuk Administrator dan Pengurus.
       </Alert>
     );
   }
@@ -44,9 +43,10 @@ export function AuditView() {
 
   return (
     <div className="space-y-4">
-      <Alert tone="info" title="Audit trail append-only">
-        Catatan tidak dapat diubah atau dihapus. Data fiktif pada demo; di
-        produksi setiap aksi sensitif wajib memiliki aktor dan jejak waktu.
+      <Alert tone="info" title="Catatan aktivitas penting">
+        Menyimpan jejak keputusan, perubahan proyek, dan catatan keuangan
+        krusial secara kronologis agar mudah ditelusuri tanpa modul audit yang
+        berat.
       </Alert>
 
       <div className="flex flex-wrap items-end justify-between gap-3">

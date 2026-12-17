@@ -18,8 +18,6 @@ export const roleLabel: Record<Role, string> = {
   administrator: "Administrator",
   pengurus: "Pengurus",
   pelaksana: "Tim Pelaksana",
-  keuangan: "Keuangan",
-  auditor: "Auditor",
 };
 
 export const projectStatusMeta: Record<ProjectStatus, StatusMeta> = {
@@ -82,9 +80,10 @@ export const approvalTypeLabel: Record<ApprovalType, string> = {
 };
 
 export const roleDescription: Record<Role, string> = {
-  administrator: "Kelola pengguna, proyek, dan data dasar. Tidak menulis data dana.",
-  pengurus: "Menyetujui pengajuan, menugaskan PIC, dan menutup proyek.",
-  pelaksana: "Memperbarui progres dan mengunggah laporan proyek yang ditugaskan.",
-  keuangan: "Mencatat penerimaan, memverifikasi realisasi, dan menutup periode.",
-  auditor: "Akses baca dan ekspor audit tanpa hak mengubah data.",
+  administrator:
+    "Kelola pengguna, profil yayasan, data donatur, pencatatan donasi, alokasi dana, dan catatan keuangan.",
+  pengurus:
+    "Menyetujui proyek, proposal/RAB, alokasi dana, realisasi, menugaskan PIC, dan menutup proyek.",
+  pelaksana:
+    "Mengajukan proyek beserta proposal dan RAB, memperbarui progres, mencatat realisasi, dan mengunggah laporan.",
 };

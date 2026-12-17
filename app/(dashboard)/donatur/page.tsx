@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Tabs } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -236,10 +236,6 @@ export default function DonaturEventRatingPage() {
   const [pageDonatur, setPageDonatur] = useState<number>(1);
   const [pageHistori, setPageHistori] = useState<number>(1);
 
-  useEffect(() => {
-    setPageDonatur(1);
-  }, [filterRating, cariNama]);
-
   const handleUbahRating = (id: string, ratingBaru: RatingDonatur) => {
     const deskripsi: Record<RatingDonatur, string> = {
       A: 'Prioritas tinggi: loyal, aktif berdonasi & hadir di event',
@@ -299,7 +295,10 @@ export default function DonaturEventRatingPage() {
             label="Cari Donatur / Kategori"
             placeholder="Ketik nama donatur atau CSR..."
             value={cariNama}
-            onChange={(e) => setCariNama(e.target.value)}
+            onChange={(e) => {
+              setCariNama(e.target.value);
+              setPageDonatur(1);
+            }}
           />
         </div>
 
@@ -310,7 +309,10 @@ export default function DonaturEventRatingPage() {
               <button
                 key={tier}
                 type="button"
-                onClick={() => setFilterRating(tier)}
+                onClick={() => {
+                  setFilterRating(tier);
+                  setPageDonatur(1);
+                }}
                 className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap transition-colors ${aktif
                     ? 'bg-primary-500 text-white border-primary-500'
                     : 'bg-white text-primary-900 border-neutral-200 hover:bg-neutral-50'

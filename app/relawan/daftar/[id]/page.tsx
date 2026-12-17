@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import { useParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -46,35 +46,52 @@ const LOWONGAN_DEFAULT: LowonganPublik[] = [
   },
 ];
 
+function subscribeStorage(callback: () => void) {
+  if (typeof window === 'undefined') return () => undefined;
+  window.addEventListener('storage', callback);
+  return () => window.removeEventListener('storage', callback);
+}
+
+function getStoredLowonganRaw() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(STORAGE_LOWONGAN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function IsiFormPendaftaran() {
   const params = useParams<{ id: string }>();
   const idLowongan = params?.id ?? '';
 
-  const [lowonganDitemukan, setLowonganDitemukan] = useState<LowonganPublik | null | undefined>(
-    undefined
+  const rawStored = useSyncExternalStore(
+    subscribeStorage,
+    getStoredLowonganRaw,
+    () => '__SERVER__',
   );
-  const [nama, setNama] = useState('');
-  const [keahlian, setKeahlian] = useState('');
-  const [ketersediaan, setKetersediaan] = useState('');
-  const [terkirim, setTerkirim] = useState(false);
 
-  useEffect(() => {
+  const lowonganDitemukan = useMemo<LowonganPublik | null | undefined>(() => {
+    if (rawStored === '__SERVER__') return undefined;
     try {
-      const raw = localStorage.getItem(STORAGE_LOWONGAN_KEY);
-      const tersimpan: LowonganPublik[] = raw ? JSON.parse(raw) : [];
+      const tersimpan: LowonganPublik[] = rawStored ? JSON.parse(rawStored) : [];
       const gabungan = [...tersimpan, ...LOWONGAN_DEFAULT];
       const unik = gabungan.filter(
         (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
       );
-      const cocok = unik.find((item) => item.id.toLowerCase() === idLowongan.toLowerCase()) ?? null;
-      setLowonganDitemukan(cocok);
+      return unik.find((item) => item.id.toLowerCase() === idLowongan.toLowerCase()) ?? null;
     } catch {
-      const cocok =
+      return (
         LOWONGAN_DEFAULT.find((item) => item.id.toLowerCase() === idLowongan.toLowerCase()) ??
-        null;
-      setLowonganDitemukan(cocok);
+        null
+      );
     }
-  }, [idLowongan]);
+  }, [rawStored, idLowongan]);
+
+  const [nama, setNama] = useState('');
+  const [keahlian, setKeahlian] = useState('');
+  const [ketersediaan, setKetersediaan] = useState('');
+  const [terkirim, setTerkirim] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

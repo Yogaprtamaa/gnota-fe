@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ClipboardCheck,
   FileBarChart,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { LogoutButton } from "@/components/layout/logout-button";
+import { useOrg } from "@/components/layout/org-context";
 import { listApprovalMenunggu } from "@/mocks/approval-store";
 import { listDonasi } from "@/mocks/donasi-store";
 import { listRealisasi } from "@/mocks/realisasi-store";
@@ -28,20 +31,8 @@ type NavItem = {
   badge?: number;
 };
 
-const ALL: Role[] = [
-  "administrator",
-  "pengurus",
-  "pelaksana",
-  "keuangan",
-  "auditor",
-];
-
-const financeRoles: Role[] = [
-  "administrator",
-  "pengurus",
-  "keuangan",
-  "auditor",
-];
+const ALL: Role[] = ["administrator", "pengurus", "pelaksana"];
+const MANAGEMENT: Role[] = ["administrator", "pengurus"];
 
 export type SidebarProps = {
   role: Role;
@@ -56,6 +47,7 @@ export function Sidebar({
   onNavigate,
   className,
 }: SidebarProps) {
+  const { org } = useOrg();
   const pendingDonasi = listDonasi().filter(
     (item) => item.status === "tercatat",
   ).length;
@@ -76,29 +68,29 @@ export function Sidebar({
       label: "Persetujuan",
       href: "/persetujuan",
       icon: ClipboardCheck,
-      roles: ["administrator", "pengurus"],
+      roles: MANAGEMENT,
       badge: pendingApproval,
     },
     {
       label: "Donasi",
       href: "/donasi",
       icon: HandCoins,
-      roles: financeRoles,
+      roles: MANAGEMENT,
       badge: pendingDonasi,
     },
-    { label: "Donatur", href: "/donatur", icon: Users, roles: financeRoles },
+    { label: "Donatur", href: "/donatur", icon: Users, roles: MANAGEMENT },
     {
-      label: "Keuangan",
+      label: "Catatan Keuangan",
       href: "/keuangan",
       icon: Wallet,
-      roles: ["pengurus", "keuangan", "auditor"],
+      roles: MANAGEMENT,
       badge: pendingRealisasi,
     },
     {
       label: "Relawan",
       href: "/relawan",
       icon: HeartHandshake,
-      roles: ["administrator", "pengurus", "pelaksana"],
+      roles: ALL,
     },
     {
       label: "Laporan",
@@ -107,13 +99,13 @@ export function Sidebar({
       roles: ALL,
     },
     {
-      label: "Audit",
+      label: "Riwayat Aktivitas",
       href: "/audit",
       icon: ScrollText,
-      roles: ["administrator", "pengurus", "keuangan", "auditor"],
+      roles: MANAGEMENT,
     },
     {
-      label: "Pengguna",
+      label: "Pengguna & Yayasan",
       href: "/pengguna",
       icon: ShieldCheck,
       roles: ["administrator"],
@@ -123,13 +115,23 @@ export function Sidebar({
   const items = navItems.filter((item) => item.roles.includes(role));
 
   const quickAction =
-    role === "keuangan"
-      ? { href: "/donasi/baru", label: "Catat donasi", hint: "Penerimaan langsung masuk ke daftar verifikasi." }
-      : role === "pengurus"
-        ? { href: "/persetujuan", label: "Buka persetujuan", hint: "Tinjau pengajuan yang menunggu keputusan." }
-        : role === "pelaksana"
-          ? { href: "/proyek", label: "Lihat proyek", hint: "Perbarui progres proyek yang ditugaskan." }
-          : { href: "/proyek/baru", label: "Buat proyek", hint: "Ajukan proyek baru untuk persetujuan Pengurus." };
+    role === "pengurus"
+      ? {
+          href: "/persetujuan",
+          label: "Buka persetujuan",
+          hint: "Tinjau proposal proyek, alokasi dana, dan realisasi.",
+        }
+      : role === "pelaksana"
+        ? {
+            href: "/proyek/baru",
+            label: "Ajukan proyek & RAB",
+            hint: "Buat proposal, susun RAB, dan usulkan penugasan dana.",
+          }
+        : {
+            href: "/donasi/baru",
+            label: "Catat donasi",
+            hint: "Catat penerimaan dana masuk untuk yayasan.",
+          };
 
   return (
     <aside
@@ -139,14 +141,14 @@ export function Sidebar({
       )}
     >
       <div className="flex items-center gap-3 px-7 pb-6 pt-8">
-        <span className="flex size-10 items-center justify-center rounded-full bg-primary-700 text-xs font-bold tracking-wide text-accent-400">
-          OTA
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-700 text-xs font-bold tracking-wide text-accent-400">
+          {org.singkatan.slice(0, 3).toUpperCase()}
         </span>
-        <div>
-          <p className="font-heading text-lg font-semibold leading-tight text-primary-900">
-            GN-OTA
+        <div className="min-w-0">
+          <p className="truncate font-heading text-lg font-semibold leading-tight text-primary-900">
+            {org.nama}
           </p>
-          <p className="text-xs text-neutral-600">Sistem Internal</p>
+          <p className="truncate text-xs text-neutral-600">{org.tagline}</p>
         </div>
       </div>
 
@@ -184,7 +186,7 @@ export function Sidebar({
                     strokeWidth={active ? 2.2 : 1.9}
                     aria-hidden
                   />
-                  <span className="flex-1">{item.label}</span>
+                  <span className="flex-1 truncate">{item.label}</span>
                   {item.badge && item.badge > 0 ? (
                     <span className="rounded-md bg-accent-400/25 px-2 py-0.5 text-xs font-semibold tabular-nums text-primary-900">
                       {item.badge}
@@ -217,7 +219,7 @@ export function Sidebar({
             aria-hidden
           />
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-400">
-            Mode demo
+            Aksi cepat
           </p>
           <p className="mt-2 font-heading text-base font-semibold leading-snug text-neutral-0">
             {quickAction.label}

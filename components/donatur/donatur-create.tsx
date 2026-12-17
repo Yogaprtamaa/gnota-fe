@@ -17,7 +17,7 @@ export function DonaturCreate() {
   if (!can.manageDonatur(role)) {
     return (
       <Alert tone="warning" title="Tidak memiliki akses">
-        Hanya Administrator dan Keuangan yang dapat menambah donatur.{" "}
+        Hanya Administrator yang dapat menambah donatur.{" "}
         <Link href="/donatur" className="font-medium underline">
           Kembali ke daftar
         </Link>

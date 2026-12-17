@@ -116,8 +116,8 @@ export function DonasiForm() {
 
   if (!can.writeDonasi(role)) {
     return (
-      <Alert tone="warning" title="Hanya Keuangan yang mencatat donasi">
-        Sesuai pemisahan tugas, penerimaan donasi dicatat oleh role Keuangan.
+      <Alert tone="warning" title="Hanya Administrator yang mencatat donasi">
+        Pencatatan penerimaan donasi dilakukan oleh role Administrator.
         Administrator dan Pengurus hanya dapat melihat data.{" "}
         <Link href="/donasi" className="font-medium underline">
           Kembali ke daftar donasi

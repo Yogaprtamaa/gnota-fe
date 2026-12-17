@@ -3,33 +3,24 @@
 import { Bell, Mail, Menu as MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useOrg } from "@/components/layout/org-context";
 import { TopbarSearch } from "@/components/layout/topbar-search";
 import { listNotifikasi } from "@/lib/notifikasi";
 import { roleLabel } from "@/lib/status";
 import type { Role } from "@/types/domain";
 
-const roles: Role[] = [
-  "administrator",
-  "pengurus",
-  "pelaksana",
-  "keuangan",
-  "auditor",
-];
+const roles: Role[] = ["administrator", "pengurus", "pelaksana"];
 
 const initials: Record<Role, string> = {
   administrator: "AY",
   pengurus: "PG",
   pelaksana: "TP",
-  keuangan: "SK",
-  auditor: "AU",
 };
 
-const emails: Record<Role, string> = {
-  administrator: "admin@gnota.or.id",
-  pengurus: "pengurus@gnota.or.id",
-  pelaksana: "pelaksana@gnota.or.id",
-  keuangan: "keuangan@gnota.or.id",
-  auditor: "auditor@gnota.or.id",
+const emailPrefixes: Record<Role, string> = {
+  administrator: "admin",
+  pengurus: "pengurus",
+  pelaksana: "pelaksana",
 };
 
 export type TopbarProps = {
@@ -42,16 +33,13 @@ export type TopbarProps = {
 function NotificationBell({ role }: { role: Role }) {
   const [open, setOpen] = useState(false);
   const [read, setRead] = useState(false);
-  const notifications =
-    role === "auditor"
-      ? []
-      : listNotifikasi().filter((item) =>
-          role === "pengurus"
-            ? item.href === "/persetujuan" || item.href === "/keuangan"
-            : role === "keuangan"
-              ? item.href === "/donasi" || item.href === "/keuangan"
-              : true,
-        );
+  const notifications = listNotifikasi().filter((item) =>
+    role === "pengurus"
+      ? item.href === "/persetujuan" || item.href === "/keuangan"
+      : role === "pelaksana"
+        ? item.href === "/proyek" || item.href === "/keuangan"
+        : true,
+  );
   const unread = read ? 0 : notifications.length;
 
   return (
@@ -121,6 +109,8 @@ export function Topbar({
   onRoleChange,
   onOpenSidebar,
 }: TopbarProps) {
+  const { org } = useOrg();
+
   return (
     <header className="px-4 pt-4 sm:px-6 lg:px-7 lg:pt-5">
       <div className="flex flex-wrap items-center gap-2 rounded-[22px] bg-neutral-0 p-2.5 shadow-sm sm:gap-3 sm:px-4">
@@ -144,7 +134,7 @@ export function Topbar({
               value={role}
               onChange={(event) => onRoleChange(event.target.value as Role)}
               className="h-10 rounded-full bg-neutral-50 px-3 text-xs font-medium text-primary-900 transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-              title="Role switcher (demo)"
+              title="Role switcher (3 role demo)"
             >
               {roles.map((item) => (
                 <option key={item} value={item}>
@@ -173,7 +163,9 @@ export function Topbar({
               <p className="truncate text-sm font-medium leading-tight text-primary-900">
                 {userName}
               </p>
-              <p className="truncate text-xs text-neutral-600">{emails[role]}</p>
+              <p className="truncate text-xs text-neutral-600">
+                {emailPrefixes[role]}@{org.domainEmail}
+              </p>
             </div>
           </div>
         </div>

@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
             <Input
               type="email"
               label="Email akun"
-              placeholder="nama@gnota.or.id"
+              placeholder="nama@yayasan.or.id"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               error={error}

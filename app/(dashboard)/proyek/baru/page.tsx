@@ -13,10 +13,13 @@ export default function ProyekBaruPage() {
         >
           ← Kembali ke daftar proyek
         </Link>
-        <h1 className="mt-3 text-2xl font-semibold">Proyek baru</h1>
+        <h1 className="mt-3 text-2xl font-semibold">
+          Ajukan proyek, proposal &amp; RAB
+        </h1>
         <p className="mt-1 text-sm text-neutral-800">
-          Lengkapi data proyek, lalu simpan sebagai draft atau ajukan ke
-          Pengurus.
+          Lengkapi informasi proyek, unggah proposal dan RAB dari tim pelaksana,
+          lalu tugaskan sumber dana secara sistematik (termasuk alokasi parsial
+          untuk dana terikat).
         </p>
       </div>
       <ProyekForm />
