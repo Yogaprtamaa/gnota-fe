@@ -1,7 +1,7 @@
-// app/(dashboard)/relawan/page.tsx
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Tabs } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
@@ -12,13 +12,15 @@ interface LowonganItem {
   id: string;
   posisi: string;
   program: string;
-  kuota: string;
+  kuotaTerisi: number;
+  kuotaTarget: number;
   jadwal: string;
   status: 'Dibuka' | 'Ditutup';
 }
 
 interface PelamarItem {
   id: string;
+  lowonganId: string;
   nama: string;
   posisi: string;
   keahlian: string;
@@ -26,12 +28,16 @@ interface PelamarItem {
   status: 'Menunggu' | 'Diterima' | 'Ditolak';
 }
 
+const PAGE_SIZE_LOWONGAN = 5;
+const PAGE_SIZE_PELAMAR = 5;
+
 const DATA_LOWONGAN_AWAL: LowonganItem[] = [
   {
     id: 'REL-001',
     posisi: 'Pendamping Literasi & Belajar',
     program: 'Program Pendidikan Anak Asuh',
-    kuota: '3 / 5 Orang',
+    kuotaTerisi: 3,
+    kuotaTarget: 5,
     jadwal: 'Des 2026 – Feb 2027',
     status: 'Dibuka',
   },
@@ -39,7 +45,8 @@ const DATA_LOWONGAN_AWAL: LowonganItem[] = [
     id: 'REL-002',
     posisi: 'Koordinator Logistik & Distribusi',
     program: 'Penyaluran Paket Perlengkapan Sekolah',
-    kuota: '2 / 2 Orang',
+    kuotaTerisi: 2,
+    kuotaTarget: 2,
     jadwal: 'Jan 2027',
     status: 'Ditutup',
   },
@@ -48,6 +55,7 @@ const DATA_LOWONGAN_AWAL: LowonganItem[] = [
 const DATA_PELAMAR_AWAL: PelamarItem[] = [
   {
     id: 'PLM-001',
+    lowonganId: 'REL-001',
     nama: 'Nadia Putri Maharani',
     posisi: 'Pendamping Literasi & Belajar',
     keahlian: 'Mengajar dasar, komunikasi anak',
@@ -56,6 +64,7 @@ const DATA_PELAMAR_AWAL: PelamarItem[] = [
   },
   {
     id: 'PLM-002',
+    lowonganId: 'REL-001',
     nama: 'Rizky Pratama',
     posisi: 'Pendamping Literasi & Belajar',
     keahlian: 'Dokumentasi kegiatan & pendataan',
@@ -64,12 +73,78 @@ const DATA_PELAMAR_AWAL: PelamarItem[] = [
   },
 ];
 
+interface PaginationBarProps {
+  currentPage: number;
+  totalItems: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  itemLabel?: string;
+}
+
+function PaginationBar({
+  currentPage,
+  totalItems,
+  pageSize,
+  onPageChange,
+  itemLabel = 'data',
+}: PaginationBarProps) {
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIdx = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endIdx = Math.min(totalItems, safePage * pageSize);
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+      <p className="text-xs text-neutral-600 tabular-nums">
+        Menampilkan <span className="font-semibold text-primary-900">{startIdx}–{endIdx}</span> dari{' '}
+        <span className="font-semibold text-primary-900">{totalItems}</span> {itemLabel} (Hal. {safePage} / {totalPages})
+      </p>
+
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={safePage <= 1}
+          onClick={() => onPageChange(safePage - 1)}
+          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+        >
+          Sebelumnya
+        </button>
+
+        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`min-h-[36px] min-w-[36px] px-2.5 text-xs font-bold rounded-lg border tabular-nums whitespace-nowrap ${
+              safePage === pageNum
+                ? 'bg-primary-500 text-white border-primary-500'
+                : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+
+        <button
+          type="button"
+          disabled={safePage >= totalPages}
+          onClick={() => onPageChange(safePage + 1)}
+          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+        >
+          Berikutnya
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function RelawanPrototypingPage() {
   const [lowongan, setLowongan] = useState<LowonganItem[]>(DATA_LOWONGAN_AWAL);
   const [pelamar, setPelamar] = useState<PelamarItem[]>(DATA_PELAMAR_AWAL);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [pageLowongan, setPageLowongan] = useState<number>(1);
+  const [pagePelamar, setPagePelamar] = useState<number>(1);
 
-  // Form input cepat untuk menambah kebutuhan/lowongan baru
   const [posisiInput, setPosisiInput] = useState('');
   const [programInput, setProgramInput] = useState('');
   const [kuotaInput, setKuotaInput] = useState('');
@@ -78,16 +153,20 @@ export default function RelawanPrototypingPage() {
     e.preventDefault();
     if (!posisiInput.trim() || !programInput.trim()) return;
 
+    const targetAngka = Math.max(1, Number(kuotaInput) || 3);
+    const kodeBaru = `REL-${String(lowongan.length + 1).padStart(3, '0')}`;
     const baru: LowonganItem = {
-      id: `REL-00${lowongan.length + 1}`,
-      posisi: posisiInput,
-      program: programInput,
-      kuota: `0 / ${kuotaInput || '3'} Orang`,
+      id: kodeBaru,
+      posisi: posisiInput.trim(),
+      program: programInput.trim(),
+      kuotaTerisi: 0,
+      kuotaTarget: targetAngka,
       jadwal: 'Periode Berjalan',
       status: 'Dibuka',
     };
 
     setLowongan([baru, ...lowongan]);
+    setPageLowongan(1);
     setPosisiInput('');
     setProgramInput('');
     setKuotaInput('');
@@ -95,7 +174,7 @@ export default function RelawanPrototypingPage() {
 
   const handleSalinLink = (id: string) => {
     const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/relawan/daftar/${id}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -105,6 +184,20 @@ export default function RelawanPrototypingPage() {
       prev.map((item) => (item.id === id ? { ...item, status: statusBaru } : item))
     );
   };
+
+  const totalPagesLowongan = Math.max(1, Math.ceil(lowongan.length / PAGE_SIZE_LOWONGAN));
+  const safePageLowongan = Math.min(pageLowongan, totalPagesLowongan);
+  const lowonganPaginated = lowongan.slice(
+    (safePageLowongan - 1) * PAGE_SIZE_LOWONGAN,
+    safePageLowongan * PAGE_SIZE_LOWONGAN
+  );
+
+  const totalPagesPelamar = Math.max(1, Math.ceil(pelamar.length / PAGE_SIZE_PELAMAR));
+  const safePagePelamar = Math.min(pagePelamar, totalPagesPelamar);
+  const pelamarPaginated = pelamar.slice(
+    (safePagePelamar - 1) * PAGE_SIZE_PELAMAR,
+    safePagePelamar * PAGE_SIZE_PELAMAR
+  );
 
   const kontenLowongan = (
     <div className="space-y-6">
@@ -141,12 +234,23 @@ export default function RelawanPrototypingPage() {
 
       <DataTable
         keyExtractor={(row) => row.id}
-        data={lowongan}
+        data={lowonganPaginated}
         columns={[
           { header: 'Kode', accessor: 'id' },
           { header: 'Posisi Relawan', accessor: 'posisi' },
           { header: 'Program / Kegiatan', accessor: 'program' },
-          { header: 'Kuota', accessor: 'kuota', align: 'right' },
+          {
+            header: 'Kuota',
+            align: 'right',
+            accessor: (row) => (
+              <Link
+                href={`/relawan/lowongan/${encodeURIComponent(row.id)}`}
+                className="min-h-[36px] inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg border border-sky-200 bg-sky-50 text-primary-700 underline hover:bg-sky-100 tabular-nums whitespace-nowrap transition-colors"
+              >
+                {row.kuotaTerisi} / {row.kuotaTarget} Orang
+              </Link>
+            ),
+          },
           {
             header: 'Status',
             accessor: (row) => (
@@ -180,6 +284,14 @@ export default function RelawanPrototypingPage() {
           },
         ]}
       />
+
+      <PaginationBar
+        currentPage={safePageLowongan}
+        totalItems={lowongan.length}
+        pageSize={PAGE_SIZE_LOWONGAN}
+        onPageChange={setPageLowongan}
+        itemLabel="lowongan"
+      />
     </div>
   );
 
@@ -187,7 +299,7 @@ export default function RelawanPrototypingPage() {
     <div className="space-y-4">
       <DataTable
         keyExtractor={(row) => row.id}
-        data={pelamar}
+        data={pelamarPaginated}
         columns={[
           { header: 'Nama Pendaftar', accessor: 'nama' },
           { header: 'Posisi Dilamar', accessor: 'posisi' },
@@ -236,6 +348,14 @@ export default function RelawanPrototypingPage() {
           },
         ]}
       />
+
+      <PaginationBar
+        currentPage={safePagePelamar}
+        totalItems={pelamar.length}
+        pageSize={PAGE_SIZE_PELAMAR}
+        onPageChange={setPagePelamar}
+        itemLabel="pendaftar"
+      />
     </div>
   );
 
@@ -250,12 +370,11 @@ export default function RelawanPrototypingPage() {
             <Badge tone="info">Prototyping</Badge>
           </div>
           <p className="mt-1 text-sm text-neutral-600">
-            Alur ringkas pengelolaan kebutuhan relawan program, publikasi form pendaftaran eksternal, dan seleksi pendaftar
+            Alur ringkas pengelolaan kebutuhan relawan program, publikasi form pendaftaran eksternal, dan seleksi pendaftar.
           </p>
         </div>
       </div>
 
-      {/* Ringkasan Statistik Cepat */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
           <p className="text-xs font-semibold uppercase text-neutral-600">Lowongan Dibuka</p>
@@ -277,8 +396,8 @@ export default function RelawanPrototypingPage() {
         </div>
       </div>
 
-      <Alert tone="info" title="Mode Prototyping (Konsep Fleksibel)">
-        Alur dibuat sederhana dan umum agar mudah disesuaikan dengan kebutuhan operasional berbagai yayasan: buat kebutuhan lowongan, bagikan tautan formulir publik tanpa login, lalu seleksi kandidat yang masuk
+      <Alert tone="info" title="Mode Prototyping (Fokus Tampilan)">
+        Prototipe UI untuk membuat lowongan, menyalin tautan pendaftaran, dan menyeleksi pendaftar relawan.
       </Alert>
 
       <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
