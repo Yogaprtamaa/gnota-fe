@@ -4,6 +4,12 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-12-23 — Dokumentasi cetak biru Backend Laravel
+- Membuat panduan teknis lengkap pembuatan backend REST API di Laravel (`docs/backend-laravel-guide.md`) yang diselaraskan langsung dengan domain, skema 3 role inti, ketertelusuran dana (`Donatur → Donasi → Alokasi → AlokasiItem → Realisasi`), profil multi-yayasan, dan kontrak frontend `gnota-fe`.
+- Menambahkan penjelasan lengkap alur kerja website (diagram end-to-end, alur interaksi FE ↔ BE untuk 10 modul halaman, serta diagram state machine untuk status Proyek, Donasi, dan Realisasi).
+- Mencakup rekomendasi stack (Laravel 12, PostgreSQL, Sanctum, disk private), struktur folder, skema migrasi 16+ tabel, matriks RBAC/Policy, aturan bisnis di service layer (locking saldo, maker-checker, approval side effects), daftar endpoint `/api/v1`, panduan migrasi dari `mocks/*-store.ts`, serta checklist feature test wajib.
+- File ditambah/diubah: `docs/backend-laravel-guide.md` (baru), `docs/update.md`.
+
 ## 2026-12-17 — Implementasi Notulen 12 Nov (Poin 1, 2, 3, 6, 8, 9, 10)
 - **Penyederhanaan role (Poin 5 & 6):** Memangkas role dari 5 menjadi 3 role inti (`administrator`, `pengurus`, `pelaksana`) agar ringan dikelola dalam 2–3 bulan. Administrator menangani pengguna, profil yayasan, donatur, pencatatan donasi, dan alokasi dana; Pengurus menangani persetujuan dan penugasan PIC; Tim Pelaksana dapat mengajukan proyek, proposal, RAB, memperbarui progres, dan mencatat realisasi.
 - **Space Proposal & RAB + Penugasan Dana Sistematik (Poin 1, 2, 3):** Form pembuatan proyek (`/proyek/baru`) kini menyediakan 4 bagian terstruktur: Informasi Proyek, Space Proposal (ringkasan & unggah berkas proposal), penyusunan RAB awal (pos-pos anggaran + lampiran RAB), dan Penugasan Sumber Dana sistematik langsung saat pembuatan proyek.
