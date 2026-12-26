@@ -142,26 +142,26 @@ export default function DetailLowonganRelawanPage() {
 
                 <Link
                     href="/relawan"
-                    className="min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-4 py-2 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                     ← Kembali ke Manajemen Relawan
                 </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+                <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
                     <p className="text-xs font-semibold uppercase text-neutral-600">Kuota Lowongan</p>
                     <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
                         {lowongan.kuotaTerisi} / {lowongan.kuotaTarget} Orang
                     </p>
                 </div>
-                <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+                <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
                     <p className="text-xs font-semibold uppercase text-neutral-600">Total Orang Terdata</p>
                     <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
                         {daftarOrang.length} Orang
                     </p>
                 </div>
-                <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+                <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
                     <p className="text-xs font-semibold uppercase text-neutral-600">Status Diterima</p>
                     <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
                         {jumlahDiterima} Orang
@@ -173,7 +173,7 @@ export default function DetailLowonganRelawanPage() {
                 Menampilkan daftar orang dan status seleksi untuk lowongan {lowongan.id}.
             </Alert>
 
-            <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm space-y-4">
+            <div className="space-y-4 rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
                 <h2 className="font-heading text-base font-bold text-primary-900">
                     Daftar Orang pada Lowongan {lowongan.id}
                 </h2>
@@ -212,14 +212,14 @@ export default function DetailLowonganRelawanPage() {
                                         <button
                                             type="button"
                                             onClick={() => handleSeleksi(person.id, 'Diterima')}
-                                            className="min-h-[36px] px-3 py-1 text-xs font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-700"
+                                            className="min-h-[40px] rounded-full bg-primary-500 px-3.5 py-1 text-xs font-semibold text-neutral-0 transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                                         >
                                             Terima
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => handleSeleksi(person.id, 'Ditolak')}
-                                            className="min-h-[36px] px-3 py-1 text-xs font-semibold text-danger border border-danger rounded-lg bg-white hover:bg-neutral-50"
+                                            className="min-h-[40px] rounded-full border border-danger bg-neutral-0 px-3.5 py-1 text-xs font-semibold text-danger transition-colors hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                                         >
                                             Tolak
                                         </button>

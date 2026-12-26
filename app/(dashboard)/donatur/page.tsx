@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { Alert } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
 
 type RatingDonatur = 'A' | 'B' | 'C';
 
@@ -197,7 +198,7 @@ function PaginationBar({
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+          className="min-h-[40px] whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
         >
           Sebelumnya
         </button>
@@ -207,9 +208,9 @@ function PaginationBar({
             key={pageNum}
             type="button"
             onClick={() => onPageChange(pageNum)}
-            className={`min-h-[36px] min-w-[36px] px-2.5 text-xs font-bold rounded-lg border tabular-nums whitespace-nowrap ${safePage === pageNum
-                ? 'bg-primary-500 text-white border-primary-500'
-                : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
+            className={`min-h-[40px] min-w-[40px] whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${safePage === pageNum
+                ? 'border-primary-500 bg-primary-500 text-neutral-0'
+                : 'border-neutral-100 bg-neutral-0 text-neutral-800 hover:border-sky-200 hover:bg-neutral-50'
               }`}
           >
             {pageNum}
@@ -220,7 +221,7 @@ function PaginationBar({
           type="button"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+          className="min-h-[40px] whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
         >
           Berikutnya
         </button>
@@ -230,6 +231,7 @@ function PaginationBar({
 }
 
 export default function DonaturEventRatingPage() {
+  const { toast } = useToast();
   const [donaturList, setDonaturList] = useState<DonaturItem[]>(DATA_DONATUR_AWAL);
   const [filterRating, setFilterRating] = useState<'ALL' | RatingDonatur>('ALL');
   const [cariNama, setCariNama] = useState('');
@@ -248,6 +250,7 @@ export default function DonaturEventRatingPage() {
         d.id === id ? { ...d, rating: ratingBaru, catatanRating: deskripsi[ratingBaru] } : d
       )
     );
+    toast(`Rating donatur ${id} diperbarui menjadi Rating ${ratingBaru}.`, 'success');
   };
 
   const donaturTersaring = donaturList.filter((d) => {
@@ -313,9 +316,9 @@ export default function DonaturEventRatingPage() {
                   setFilterRating(tier);
                   setPageDonatur(1);
                 }}
-                className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap transition-colors ${aktif
-                    ? 'bg-primary-500 text-white border-primary-500'
-                    : 'bg-white text-primary-900 border-neutral-200 hover:bg-neutral-50'
+                className={`min-h-[40px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${aktif
+                    ? 'border-primary-500 bg-primary-500 text-neutral-0'
+                    : 'border-neutral-100 bg-neutral-0 text-primary-900 hover:border-sky-200 hover:bg-neutral-50'
                   }`}
               >
                 {tier === 'ALL' ? 'Semua Rating' : `Rating ${tier}`}
@@ -356,9 +359,9 @@ export default function DonaturEventRatingPage() {
                     key={r}
                     type="button"
                     onClick={() => handleUbahRating(row.id, r)}
-                    className={`min-h-[36px] min-w-[36px] px-2.5 text-xs font-bold rounded-lg border whitespace-nowrap ${row.rating === r
-                        ? 'bg-primary-500 text-white border-primary-500'
-                        : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
+                    className={`min-h-[40px] min-w-[40px] whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${row.rating === r
+                        ? 'border-primary-500 bg-primary-500 text-neutral-0'
+                        : 'border-neutral-100 bg-neutral-0 text-neutral-800 hover:border-sky-200 hover:bg-neutral-50'
                       }`}
                   >
                     {r}
@@ -366,7 +369,7 @@ export default function DonaturEventRatingPage() {
                 ))}
                 <Link
                   href={`/donatur/${encodeURIComponent(row.id)}`}
-                  className="min-h-[36px] inline-flex items-center px-3 text-xs font-semibold text-primary-700 underline hover:text-primary-500 whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-primary-700 underline hover:bg-primary-50 hover:text-primary-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   Histori
                 </Link>
@@ -450,20 +453,20 @@ export default function DonaturEventRatingPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Donatur Rating A</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {donaturList.filter((d) => d.rating === 'A').length} Donatur
           </p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Donatur Rating B</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {donaturList.filter((d) => d.rating === 'B').length} Donatur
           </p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Donatur Rating C</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {donaturList.filter((d) => d.rating === 'C').length} Donatur
@@ -475,7 +478,7 @@ export default function DonaturEventRatingPage() {
         Rating A untuk donatur loyal & aktif di event, Rating B untuk partisipasi menengah, dan Rating C untuk donatur baru/jarang hadir. Klik tombol A, B, atau C pada baris donatur untuk mencoba perubahan status.
       </Alert>
 
-      <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
+      <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
         <Tabs
           defaultKey="donatur"
           items={[

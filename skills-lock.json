@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "better-typography": {
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-typography/SKILL.md",
+      "computedHash": "f171f4ca61e2aea65bcdaa16fd9a5810ed3f9a594925f4673639b85dcc81673e"
+    }
+  }
+}

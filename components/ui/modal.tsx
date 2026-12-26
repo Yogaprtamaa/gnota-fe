@@ -2,16 +2,27 @@
 
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 export type ModalProps = {
   open: boolean;
   onClose: () => void;
   title?: string;
   description?: string;
+  panelClassName?: string;
+  closeButtonClassName?: string;
   children: ReactNode;
 };
 
-export function Modal({ open, onClose, title, description, children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  panelClassName,
+  closeButtonClassName,
+  children,
+}: ModalProps) {
   useEffect(() => {
     if (!open) return;
 
@@ -41,29 +52,37 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 w-full max-w-lg rounded-[24px] border border-neutral-100 bg-neutral-0 shadow-lg"
+        className={cn(
+          "relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-[24px] border border-neutral-100 bg-neutral-0 shadow-lg",
+          panelClassName,
+        )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4">
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4">
+          <div className="min-w-0">
             {title ? (
-              <h2 className="text-base font-semibold text-primary-900">
+              <h2 className="text-lg font-semibold leading-[1.3] text-primary-900">
                 {title}
               </h2>
             ) : null}
             {description ? (
-              <p className="mt-1 text-sm text-neutral-800">{description}</p>
+              <p className="mt-1 max-w-[52ch] text-sm leading-[1.5] text-pretty text-neutral-600">
+                {description}
+              </p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-neutral-600 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className={cn(
+              "-mr-1 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
+              closeButtonClassName,
+            )}
             aria-label="Tutup dialog"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
-        <div className="px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ export function Input({
         id={inputId}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "h-11 w-full rounded-xl border bg-neutral-0 px-3 text-sm text-neutral-800 transition-colors placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-neutral-50",
+          "h-11 w-full rounded-xl border bg-neutral-0 px-3 text-base text-neutral-800 transition-colors placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-neutral-50 sm:text-sm",
           error ? "border-danger" : "border-neutral-500 hover:border-primary-500",
           className,
         )}

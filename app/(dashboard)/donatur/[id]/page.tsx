@@ -268,7 +268,7 @@ export default function DetailDonaturPage() {
 
         <Link
           href="/donatur"
-          className="min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 whitespace-nowrap"
+          className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-4 py-2 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
           ← Kembali ke Daftar Donatur
         </Link>
@@ -278,7 +278,7 @@ export default function DetailDonaturPage() {
         {donatur.catatanRating}
       </Alert>
 
-      <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm space-y-4">
+      <div className="space-y-4 rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-heading text-base font-bold text-primary-900">
@@ -294,9 +294,9 @@ export default function DetailDonaturPage() {
                 key={r}
                 type="button"
                 onClick={() => handleUbahRating(r)}
-                className={`min-h-[36px] min-w-[36px] px-2.5 text-xs font-bold rounded-lg border whitespace-nowrap ${donatur.rating === r
-                    ? 'bg-primary-500 text-white border-primary-500'
-                    : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
+                className={`min-h-[40px] min-w-[40px] whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${donatur.rating === r
+                    ? 'border-primary-500 bg-primary-500 text-neutral-0'
+                    : 'border-neutral-100 bg-neutral-0 text-neutral-800 hover:border-sky-200 hover:bg-neutral-50'
                   }`}
               >
                 Rating {r}
@@ -363,7 +363,7 @@ export default function DetailDonaturPage() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPageHistori((p) => Math.max(1, p - 1))}
-              className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none"
+              className="min-h-[40px] rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -371,7 +371,7 @@ export default function DetailDonaturPage() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPageHistori((p) => Math.min(totalPages, p + 1))}
-              className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none"
+              className="min-h-[40px] rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
             >
               Berikutnya
             </button>

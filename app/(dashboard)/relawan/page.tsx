@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { Alert } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
 
 interface LowonganItem {
   id: string;
@@ -105,7 +106,7 @@ function PaginationBar({
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+          className="min-h-[40px] whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
         >
           Sebelumnya
         </button>
@@ -115,10 +116,10 @@ function PaginationBar({
             key={pageNum}
             type="button"
             onClick={() => onPageChange(pageNum)}
-            className={`min-h-[36px] min-w-[36px] px-2.5 text-xs font-bold rounded-lg border tabular-nums whitespace-nowrap ${
+            className={`min-h-[40px] min-w-[40px] whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
               safePage === pageNum
-                ? 'bg-primary-500 text-white border-primary-500'
-                : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50'
+                ? 'border-primary-500 bg-primary-500 text-neutral-0'
+                : 'border-neutral-100 bg-neutral-0 text-neutral-800 hover:border-sky-200 hover:bg-neutral-50'
             }`}
           >
             {pageNum}
@@ -129,7 +130,7 @@ function PaginationBar({
           type="button"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg border border-neutral-200 bg-white text-primary-900 hover:bg-neutral-50 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap"
+          className="min-h-[40px] whitespace-nowrap rounded-full border border-neutral-100 bg-neutral-0 px-3.5 text-xs font-semibold text-primary-900 transition-colors hover:border-sky-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-40"
         >
           Berikutnya
         </button>
@@ -139,6 +140,7 @@ function PaginationBar({
 }
 
 export default function RelawanPrototypingPage() {
+  const { toast } = useToast();
   const [lowongan, setLowongan] = useState<LowonganItem[]>(DATA_LOWONGAN_AWAL);
   const [pelamar, setPelamar] = useState<PelamarItem[]>(DATA_PELAMAR_AWAL);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -170,18 +172,24 @@ export default function RelawanPrototypingPage() {
     setPosisiInput('');
     setProgramInput('');
     setKuotaInput('');
+    toast(`Lowongan ${baru.posisi} (${kodeBaru}) dibuka.`, 'success');
   };
 
   const handleSalinLink = (id: string) => {
     const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/relawan/daftar/${id}`;
     navigator.clipboard?.writeText(url);
     setCopiedId(id);
+    toast(`Tautan formulir ${id} disalin ke clipboard.`, 'info');
     setTimeout(() => setCopiedId(null), 2000);
   };
 
   const handleSeleksiPelamar = (id: string, statusBaru: 'Diterima' | 'Ditolak') => {
     setPelamar((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: statusBaru } : item))
+    );
+    toast(
+      `Status pendaftar diperbarui menjadi ${statusBaru}.`,
+      statusBaru === 'Diterima' ? 'success' : 'warning',
     );
   };
 
@@ -226,7 +234,7 @@ export default function RelawanPrototypingPage() {
         />
         <button
           type="submit"
-          className="min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 transition-colors"
+          className="min-h-[44px] rounded-full bg-primary-500 px-4 py-2 text-sm font-semibold text-neutral-0 transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
         >
           + Buka Lowongan
         </button>
@@ -275,7 +283,7 @@ export default function RelawanPrototypingPage() {
                 <button
                   type="button"
                   onClick={() => handleSalinLink(row.id)}
-                  className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  className="min-h-[40px] rounded-full bg-primary-500 px-3.5 py-1.5 text-xs font-semibold text-neutral-0 transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   {copiedId === row.id ? 'Tersalin!' : 'Salin Link'}
                 </button>
@@ -330,14 +338,14 @@ export default function RelawanPrototypingPage() {
                   <button
                     type="button"
                     onClick={() => handleSeleksiPelamar(row.id, 'Diterima')}
-                    className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                    className="min-h-[40px] rounded-full bg-primary-500 px-3.5 py-1.5 text-xs font-semibold text-neutral-0 transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     Terima
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSeleksiPelamar(row.id, 'Ditolak')}
-                    className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-danger border border-danger rounded-lg bg-white hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                    className="min-h-[40px] rounded-full border border-danger bg-neutral-0 px-3.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     Tolak
                   </button>
@@ -375,20 +383,20 @@ export default function RelawanPrototypingPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Lowongan Dibuka</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {lowongan.filter((l) => l.status === 'Dibuka').length} Program
           </p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Total Pendaftar</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {pelamar.length} Orang
           </p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-neutral-100 shadow-sm">
+        <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
           <p className="text-xs font-semibold uppercase text-neutral-600">Menunggu Seleksi</p>
           <p className="mt-1 text-2xl font-bold text-primary-900 tabular-nums">
             {pelamar.filter((p) => p.status === 'Menunggu').length} Pendaftar
@@ -400,7 +408,7 @@ export default function RelawanPrototypingPage() {
         Prototipe UI untuk membuat lowongan, menyalin tautan pendaftaran, dan menyeleksi pendaftar relawan.
       </Alert>
 
-      <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
+      <div className="rounded-[24px] border border-neutral-100 bg-neutral-0 p-5">
         <Tabs
           defaultKey="lowongan"
           items={[

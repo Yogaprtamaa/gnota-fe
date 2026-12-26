@@ -34,19 +34,21 @@ Alasan: GN-OTA adalah yayasan resmi dengan identitas biru-navy-gold yang kuat da
 
 ## 3. Typography
 
-Font brand belum teridentifikasi (lihat checklist di `color-palette.md`). Sementara, kandidat — pilih setelah konfirmasi yayasan:
+Pasangan font ditetapkan mengikuti prinsip kontras tipografi (`better-typography`) & arah estetika Institutional Editorial:
 
-| Peran | Kandidat | Catatan |
+| Peran | Font | Catatan |
 |---|---|---|
-| Heading | Instrument Sans / Sora / Fraunces (jika mau editorial) | Satu variable font saja |
-| Body & UI | IBM Plex Sans / Source Sans 3 | Netral, enak dibaca di tabel |
-| Angka/tabel | tabular figures wajib | Nomor anggaran/proyek harus rata |
+| Heading | **Fraunces** (variable, upright, `opsz` auto) | Serif editorial berkarakter; tidak menggunakan italic sintetis |
+| Body & UI | **IBM Plex Sans** (variable, upright) | Netral, tajam, nyaman dibaca di paragraf & tabel |
+| Angka/tabel & rekening | `tabular-nums` (+ `slashed-zero` pada rekening/kode) | Wajib pada angka yang berubah, nominal, dan kolom tabel |
 
-Aturan:
-- Maksimal **2 family** (1 heading + 1 body).
-- Hanya heading yang di-load dari web font; body pakai system stack agar ringan.
-- Skala tipografi konsisten: 12 / 14 / 16 / 20 / 24 / 32 / 40.
-- Body text minimal 16px di mobile.
+Aturan tipografi (`better-typography`):
+- Maksimal **2 family** web font (`Fraunces` + `IBM Plex Sans`).
+- Skala tipografi dalam `rem` dengan unitless `line-height` (display `1.08`, title `1.15`, heading `1.25–1.3`, body `1.6`, caption `1.4`).
+- Letter-spacing berbasis `em`: `h1` `-0.02em`, `h2` `-0.015em`, `h3` `-0.01em`, label uppercase `≤ 14px` `+0.06em`, body `0`.
+- Body text minimal `16px` (`1rem`), input mobile minimal `16px` (`text-base sm:text-sm`) agar iOS Safari tidak zoom, caption minimal `13px` (`0.8125rem`).
+- Panjang baris paragraf dibatasi `46ch–58ch` (60–75 karakter), `text-wrap: balance` hanya pada heading dan `text-wrap: pretty` pada paragraf.
+- Gunakan tanda baca tipografis (`…`, `“…”`, `—`, `·`, non-breaking space pada satuan).
 
 ## 4. Motion Budget
 

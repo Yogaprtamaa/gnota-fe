@@ -46,7 +46,7 @@ export function DataTable<T>({
           </caption>
         ) : null}
         <thead>
-          <tr className="border-b border-neutral-100 bg-neutral-100">
+          <tr className="border-b border-neutral-100 bg-neutral-50">
             {columns.map((column) => (
               <th
                 key={column.header}

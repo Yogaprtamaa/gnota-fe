@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
+import { X } from "lucide-react";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/components/layout/auth-context";
 import {
@@ -52,7 +53,11 @@ function Shell({ children }: { children: ReactNode }) {
       if (event.key === "Escape") setMobileOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
   }, [mobileOpen]);
 
   // Show nothing while loading or if not authenticated
@@ -61,8 +66,8 @@ function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-0">
-      <div className="flex min-h-screen w-full">
+    <div className="min-h-dvh bg-neutral-0">
+      <div className="flex min-h-dvh w-full">
         <Sidebar
           role={role}
           activePath={pathname}
@@ -77,26 +82,40 @@ function Shell({ children }: { children: ReactNode }) {
             onOpenSidebar={() => setMobileOpen(true)}
           />
 
-          <main className="flex-1 px-4 pb-8 pt-4 sm:px-6 lg:px-7">
+          <main className="flex-1 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-7">
             {children}
           </main>
         </div>
       </div>
 
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi"
+          className="fixed inset-0 z-50 lg:hidden"
+        >
           <button
             type="button"
             className="absolute inset-0 bg-primary-900/40"
             onClick={() => setMobileOpen(false)}
             aria-label="Tutup menu navigasi"
           />
-          <div className="absolute inset-y-0 left-0">
+          <div className="absolute inset-y-0 left-0 flex max-w-[85vw]">
             <Sidebar
               role={role}
               activePath={pathname}
               onNavigate={() => setMobileOpen(false)}
+              className="shadow-xl"
             />
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Tutup menu navigasi"
+              className="ml-2 mt-4 flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-0 text-primary-900 shadow-md hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
           </div>
         </div>
       ) : null}
