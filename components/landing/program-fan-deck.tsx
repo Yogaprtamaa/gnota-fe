@@ -31,46 +31,46 @@ export const PROGRAM_CARD_THEMES: Record<string, ProgramCardTheme> = {
     image: "/images/impact-students.jpg",
     tag: "Beasiswa Pendidikan",
     surface: "#184c84",
-    sunburstBg: "#e9f5fd",
-    sunburstRay: "#d1eafa",
-    ambient: "rgba(95, 178, 228, 0.24)",
-    pillBg: "rgba(255, 255, 255, 0.18)",
+    sunburstBg: "#eef3f9",
+    sunburstRay: "#d8e5f1",
+    ambient: "rgba(16, 68, 112, 0.18)",
+    pillBg: "#286caf",
   },
   "prj-02": {
     image: "/images/impact-community.jpg",
     tag: "Fasilitas Belajar",
-    surface: "#286caf",
-    sunburstBg: "#fef7e3",
-    sunburstRay: "#fae7b2",
-    ambient: "rgba(248, 192, 64, 0.24)",
-    pillBg: "rgba(255, 255, 255, 0.2)",
+    surface: "#184c84",
+    sunburstBg: "#eef3f9",
+    sunburstRay: "#d8e5f1",
+    ambient: "rgba(16, 68, 112, 0.18)",
+    pillBg: "#286caf",
   },
   "prj-03": {
     image: "/images/program-community.jpg",
     tag: "Kesehatan Desa",
-    surface: "#1e7e4a",
-    sunburstBg: "#e7f6ee",
-    sunburstRay: "#c9ebd8",
-    ambient: "rgba(30, 126, 74, 0.2)",
-    pillBg: "rgba(255, 255, 255, 0.18)",
+    surface: "#184c84",
+    sunburstBg: "#eef3f9",
+    sunburstRay: "#d8e5f1",
+    ambient: "rgba(16, 68, 112, 0.18)",
+    pillBg: "#286caf",
   },
   "prj-04": {
     image: "/images/program-skills.jpg",
     tag: "Vokasi Pemuda",
-    surface: "#104470",
-    sunburstBg: "#e6f0fa",
-    sunburstRay: "#c9def5",
-    ambient: "rgba(40, 108, 175, 0.22)",
-    pillBg: "rgba(255, 255, 255, 0.18)",
+    surface: "#184c84",
+    sunburstBg: "#eef3f9",
+    sunburstRay: "#d8e5f1",
+    ambient: "rgba(16, 68, 112, 0.18)",
+    pillBg: "#286caf",
   },
   "prj-05": {
     image: "/images/hero-hands.jpg",
     tag: "Tanggap Darurat",
-    surface: "#2c689c",
-    sunburstBg: "#ebf6fc",
-    sunburstRay: "#d0e9f7",
-    ambient: "rgba(95, 178, 228, 0.22)",
-    pillBg: "rgba(255, 255, 255, 0.2)",
+    surface: "#184c84",
+    sunburstBg: "#eef3f9",
+    sunburstRay: "#d8e5f1",
+    ambient: "rgba(16, 68, 112, 0.18)",
+    pillBg: "#286caf",
   },
 };
 
@@ -78,15 +78,15 @@ const DEFAULT_THEME: ProgramCardTheme = {
   image: "/images/impact-community.jpg",
   tag: "Program Yayasan",
   surface: "#184c84",
-  sunburstBg: "#eaf5fd",
-  sunburstRay: "#d4ebfa",
-  ambient: "rgba(95, 178, 228, 0.22)",
-  pillBg: "rgba(255, 255, 255, 0.18)",
+  sunburstBg: "#eef3f9",
+  sunburstRay: "#d8e5f1",
+  ambient: "rgba(16, 68, 112, 0.18)",
+  pillBg: "#286caf",
 };
 
 const REST_SUNBURST = {
-  bg: "#eff7fc",
-  ray: "#dff0fa",
+  bg: "#eef3f9",
+  ray: "#d8e5f1",
 };
 
 /** 12 soft curved pinwheel wedges radiating from center (echoes reference sunburst) */
@@ -385,22 +385,14 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
     [filtered.length, centerIdx],
   );
 
-  const activeProject =
-    safeSpotlight !== null ? filtered[safeSpotlight] : filtered[centerIdx];
-  const activeTheme = activeProject
-    ? (PROGRAM_CARD_THEMES[activeProject.id] ?? DEFAULT_THEME)
-    : DEFAULT_THEME;
-
-  const sunburstBg =
-    safeSpotlight !== null ? activeTheme.sunburstBg : REST_SUNBURST.bg;
-  const sunburstRay =
-    safeSpotlight !== null ? activeTheme.sunburstRay : REST_SUNBURST.ray;
+  const sunburstBg = REST_SUNBURST.bg;
+  const sunburstRay = REST_SUNBURST.ray;
 
   return (
     <section
       id="program"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden py-14 transition-colors duration-700 sm:py-16"
+      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden py-14 sm:py-16"
       style={{ backgroundColor: sunburstBg }}
     >
       {/* Full-Bleed Rotating Curved Sunburst Pinwheel Rays (matches reference video) */}
@@ -410,7 +402,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
       >
         <svg
           viewBox="-950 -950 1900 1900"
-          className="gnota-sunburst-spin absolute left-1/2 top-1/2 h-[220vmax] w-[220vmax] max-w-none transition-colors duration-700"
+          className="gnota-sunburst-spin absolute left-1/2 top-1/2 h-[220vmax] w-[220vmax] max-w-none"
           style={{ color: sunburstRay }}
         >
           {SUNBURST_PATHS.map((d, i) => (
@@ -556,8 +548,8 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                     className={cn(
                       "relative flex size-full flex-col overflow-hidden rounded-[28px] p-5 text-neutral-0 sm:p-5.5",
                       isSpotlightCard
-                        ? "gnota-card-float shadow-[0_36px_72px_-20px_rgba(16,68,112,0.52)] ring-2 ring-white/35"
-                        : "shadow-[0_24px_52px_-24px_rgba(16,68,112,0.38)] ring-1 ring-white/15",
+                        ? "gnota-card-float shadow-[0_28px_56px_-24px_rgba(16,68,112,0.4)]"
+                        : "shadow-[0_16px_36px_-22px_rgba(16,68,112,0.32)]",
                     )}
                   >
                     {/* Soft pastel veil for receding background cards during spotlight */}
@@ -578,7 +570,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                         >
                           {theme.tag}
                         </span>
-                        <span className="inline-flex items-center gap-1 truncate text-[11px] font-medium text-sky-100/90">
+                        <span className="inline-flex items-center gap-1 truncate text-[11px] font-medium text-sky-100">
                           <MapPin className="size-3 shrink-0" aria-hidden />
                           {proyek.lokasi}
                         </span>
@@ -588,13 +580,13 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                         {proyek.judul}
                       </h3>
 
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-[1.5] text-pretty text-sky-100/90">
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-[1.5] text-pretty text-sky-100">
                         {proyek.deskripsi ?? proyek.tujuan}
                       </p>
 
                       {/* Progress Bar */}
                       <div className="mt-3 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums text-sky-100/90">
+                        <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums text-sky-100">
                           <span>
                             <strong className="font-semibold text-neutral-0">
                               {formatRupiahCompact(estimasiTercapai)}
@@ -605,7 +597,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                             {isCompleted ? "Tuntas 100%" : `${progress}%`}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/18">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-900">
                           <div
                             className="h-full rounded-full bg-accent-400"
                             style={{ width: `${Math.max(progress, 8)}%` }}
@@ -615,7 +607,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                     </div>
 
                     {/* Flexible Middle Photo (auto-fits remaining height — buttons NEVER clip!) */}
-                    <div className="relative z-10 my-3.5 min-h-[120px] flex-1 overflow-hidden rounded-[18px] bg-primary-900/30">
+                    <div className="relative z-10 my-3.5 min-h-[120px] flex-1 overflow-hidden rounded-[18px] bg-primary-900">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={theme.image}
@@ -647,7 +639,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                           href={`/program/${proyek.id}`}
                           tabIndex={isFocused ? 0 : -1}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-full bg-white/18 px-3.5 text-xs font-semibold text-neutral-0 backdrop-blur-xs transition-colors hover:bg-white/28 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                          className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-full bg-primary-500 px-3.5 text-xs font-semibold text-neutral-0 transition-colors hover:bg-[#2f7bc2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                         >
                           Lihat Detail
                         </Link>
@@ -687,12 +679,12 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                 type="button"
                 onClick={() => stepSpotlight(-1)}
                 aria-label="Program sebelumnya"
-                className="flex size-10 items-center justify-center rounded-full bg-neutral-0/90 text-primary-900 shadow-xs transition-colors hover:bg-neutral-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="flex size-10 items-center justify-center rounded-full bg-neutral-0 text-primary-900 shadow-xs transition-colors hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 <ArrowLeft className="size-4" aria-hidden />
               </button>
 
-              <div className="flex items-center gap-1.5 rounded-full bg-neutral-0/85 px-3 py-2 shadow-xs backdrop-blur-xs">
+              <div className="flex items-center gap-1.5 rounded-full bg-neutral-0 px-3 py-2 shadow-xs">
                 {filtered.map((proyek, idx) => {
                   const on =
                     safeSpotlight !== null
@@ -723,7 +715,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                 type="button"
                 onClick={() => stepSpotlight(1)}
                 aria-label="Program berikutnya"
-                className="flex size-10 items-center justify-center rounded-full bg-neutral-0/90 text-primary-900 shadow-xs transition-colors hover:bg-neutral-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="flex size-10 items-center justify-center rounded-full bg-neutral-0 text-primary-900 shadow-xs transition-colors hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 <ArrowRight className="size-4" aria-hidden />
               </button>
@@ -741,7 +733,7 @@ export function ProgramFanDeck({ projects }: ProgramFanDeckProps) {
                   autoPlay ? "Jeda animasi sorotan" : "Putar animasi sorotan"
                 }
                 title={autoPlay ? "Jeda animasi otomatis" : "Putar animasi otomatis"}
-                className="flex size-10 items-center justify-center rounded-full bg-neutral-0/90 text-primary-900 shadow-xs transition-colors hover:bg-neutral-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="flex size-10 items-center justify-center rounded-full bg-neutral-0 text-primary-900 shadow-xs transition-colors hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 {autoPlay ? (
                   <Pause className="size-3.5" aria-hidden />

@@ -109,7 +109,7 @@ export function LandingExtras() {
   }, []);
 
   return (
-    <section id="faq" ref={sectionRef} className="w-full bg-neutral-0">
+    <section id="faq" ref={sectionRef} className="w-full bg-transparent">
       {/* Full-Bleed Scenic Painterly Watercolor Hills Banner (no duplicate navbar) */}
       <div className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-24">
         {/* eslint-disable-next-line @next/next/no-img-element */}

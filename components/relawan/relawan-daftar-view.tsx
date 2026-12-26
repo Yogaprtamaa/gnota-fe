@@ -94,12 +94,12 @@ function IsometricBackdropPattern() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{
         maskImage:
-          "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.85) 100%)",
+          "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 24%, rgba(0,0,0,0.92) 100%)",
         WebkitMaskImage:
-          "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.85) 100%)",
+          "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 24%, rgba(0,0,0,0.92) 100%)",
       }}
     >
-      <svg className="size-full text-primary-500/[0.08]" width="100%" height="100%">
+      <svg className="size-full text-primary-500/[0.14]" width="100%" height="100%">
         <defs>
           <pattern
             id="gnota-iso-cubes"
@@ -272,7 +272,7 @@ export function RelawanDaftarView() {
     return (
       <main className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-neutral-0 via-[#f5f9fd] to-[#e9f2fa] px-4 py-14">
         <IsometricBackdropPattern />
-        <div className="relative z-10 w-full max-w-md rounded-[22px] bg-neutral-0 p-8 text-center shadow-[0_24px_60px_-28px_rgba(16,68,112,0.16)] ring-1 ring-primary-100/80">
+        <div className="relative z-10 w-full max-w-md rounded-[26px] border border-white/60 bg-neutral-0/55 p-8 text-center shadow-[0_32px_80px_-36px_rgba(16,68,112,0.38)] ring-1 ring-white/60 backdrop-blur-2xl backdrop-saturate-150">
           <p className="text-xs font-semibold text-primary-500">
             {idLowongan || "Lowongan Relawan"}
           </p>
@@ -306,8 +306,16 @@ export function RelawanDaftarView() {
   return (
     <main
       ref={pageRef}
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-neutral-0 via-[#f4f8fc] to-[#e9f1f9] px-4 py-14 sm:px-6 sm:py-20"
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#f7fafd_0%,#e8f1fb_46%,#d8e7f6_100%)] px-4 py-14 sm:px-6 sm:py-20"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute -left-40 top-[-14%] size-[560px] rounded-full bg-primary-500/30 blur-[130px]" />
+        <div className="absolute -right-32 top-[8%] size-[500px] rounded-full bg-sky-400/35 blur-[130px]" />
+        <div className="absolute bottom-[-22%] left-1/2 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-accent-400/14 blur-[140px]" />
+      </div>
       <IsometricBackdropPattern />
 
       <div className="relative z-10 mx-auto w-full max-w-[660px]">
@@ -353,8 +361,8 @@ export function RelawanDaftarView() {
                     className={cn(
                       "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
                       active
-                        ? "bg-primary-900 text-neutral-0"
-                        : "bg-neutral-0/85 text-primary-900/75 ring-1 ring-primary-100 hover:bg-neutral-0 hover:text-primary-900",
+                        ? "bg-primary-900/90 text-neutral-0 ring-1 ring-primary-900/40 backdrop-blur-md"
+                        : "bg-neutral-0/55 text-primary-900/80 ring-1 ring-white/70 backdrop-blur-md hover:bg-neutral-0/85 hover:text-primary-900",
                     )}
                   >
                     {low.id} · {low.status}
@@ -368,8 +376,12 @@ export function RelawanDaftarView() {
         {/* Centered Crisp White Floating Form Card */}
         <div
           data-relawan-reveal
-          className="mt-9 rounded-[22px] bg-neutral-0 p-6 shadow-[0_24px_60px_-28px_rgba(16,68,112,0.16)] ring-1 ring-primary-100/75 sm:p-9"
+          className="relative mt-9 overflow-hidden rounded-[28px] border border-white/60 bg-neutral-0/55 p-6 shadow-[0_36px_90px_-36px_rgba(16,68,112,0.4)] ring-1 ring-white/60 backdrop-blur-2xl backdrop-saturate-150 [&>*]:relative sm:p-9"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/55 to-transparent"
+          />
           {submittedRecord ? (
             <div className="space-y-5 py-2 text-center">
               <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-success/12 text-success">
@@ -396,7 +408,7 @@ export function RelawanDaftarView() {
                 </p>
               </div>
 
-              <div className="mx-auto max-w-md space-y-2 rounded-2xl bg-sky-50/75 p-4 text-left text-xs">
+              <div className="mx-auto max-w-md space-y-2 rounded-2xl bg-neutral-0/55 p-4 text-left text-xs ring-1 ring-white/70 backdrop-blur-sm">
                 <div className="flex justify-between gap-3">
                   <span className="text-neutral-600">Posisi</span>
                   <span className="font-semibold text-primary-900">
@@ -471,12 +483,14 @@ export function RelawanDaftarView() {
                       setErrors((prev) => ({ ...prev, namaDepan: "" }));
                   }}
                   error={errors.namaDepan}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 />
                 <Input
                   label="Nama belakang"
                   placeholder="nama belakang"
                   value={namaBelakang}
                   onChange={(e) => setNamaBelakang(e.target.value)}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 />
               </div>
 
@@ -492,12 +506,14 @@ export function RelawanDaftarView() {
                       setErrors((prev) => ({ ...prev, kontak: "" }));
                   }}
                   error={errors.kontak}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 />
                 <Input
                   label="Domisili / Kota"
                   placeholder="Bandung, Jakarta, Yogyakarta…"
                   value={domisili}
                   onChange={(e) => setDomisili(e.target.value)}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 />
               </div>
 
@@ -512,6 +528,7 @@ export function RelawanDaftarView() {
                       setErrors((prev) => ({ ...prev, keahlian: "" }));
                   }}
                   error={errors.keahlian}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 >
                   <option value="">Pilih keahlian</option>
                   {KEAHLIAN_OPTIONS.map((opt) => (
@@ -530,6 +547,7 @@ export function RelawanDaftarView() {
                       setErrors((prev) => ({ ...prev, ketersediaan: "" }));
                   }}
                   error={errors.ketersediaan}
+                  className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
                 >
                   <option value="">Pilih ketersediaan</option>
                   {KETERSEDIAAN_OPTIONS.map((opt) => (
@@ -547,13 +565,14 @@ export function RelawanDaftarView() {
                 placeholder="Ceritakan pengalaman singkat atau bagaimana Anda ingin berkontribusi bersama anak asuh…"
                 value={pesan}
                 onChange={(e) => setPesan(e.target.value)}
-              />
+                                className="border-white/80 bg-neutral-0/60 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-colors focus-visible:bg-neutral-0/90 aria-invalid:border-danger"
+                />
 
               {/* Bottom Left-Aligned Primary Submit Button + Subtle Back Link */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary-500 px-6 text-sm font-semibold text-neutral-0 shadow-[0_8px_20px_-10px_rgba(40,108,175,0.75)] transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-b from-primary-500 to-primary-700 px-6 text-sm font-semibold text-neutral-0 shadow-[0_12px_28px_-12px_rgba(16,68,112,0.7),inset_0_1px_0_rgba(255,255,255,0.28)] transition-colors hover:from-primary-700 hover:to-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   Kirim Pendaftaran
                 </button>

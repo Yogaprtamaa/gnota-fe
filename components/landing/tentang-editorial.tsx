@@ -131,7 +131,7 @@ export function TentangEditorial({
   return (
     <div
       id="tentang"
-      className="flex min-h-[100svh] w-full flex-col justify-center bg-neutral-0 py-8 sm:py-12"
+      className="flex min-h-[100svh] w-full flex-col justify-center bg-transparent py-8 sm:py-12"
     >
       <PictureRailGallery
         items={GNOTA_GALLERY_ITEMS}

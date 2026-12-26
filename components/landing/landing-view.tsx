@@ -8,6 +8,7 @@ import { ArrowRight } from "lucide-react";
 import { ClosingFooter } from "@/components/landing/closing-footer";
 import { DonationJourney3D } from "@/components/landing/donation-journey-3d";
 import { DonationNotebookCta } from "@/components/landing/donation-notebook-cta";
+import LineWaves from "@/components/LineWaves";
 import { LandingExtras } from "@/components/landing/landing-extras";
 import { OrbitHero } from "@/components/landing/orbit-hero";
 import { ProgramFanDeck } from "@/components/landing/program-fan-deck";
@@ -120,7 +121,41 @@ export function LandingView() {
   }, [totalTerkumpul]);
 
   return (
-    <div ref={rootRef} className="min-h-dvh bg-neutral-0 text-neutral-800">
+    <div
+      ref={rootRef}
+      className="relative min-h-dvh w-full overflow-x-clip bg-neutral-0 text-neutral-800"
+    >
+      {/* Full-page GN-OTA LineWaves canvas flowing behind the landing sections */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <LineWaves
+          color1="#286caf"
+          color2="#5fb2e4"
+          color3="#184c84"
+          colorCycleSpeed={0.6}
+          speed={0.18}
+          lineCount={62}
+          lineWidth={1.2}
+          glow={0.5}
+          brightness={0.9}
+          highlight={1}
+          highlightWidth={1.1}
+          warpIntensity={1}
+          warpScale={1.2}
+          rotation={-24}
+          edgeFade={0.28}
+          enableMouseInteraction
+          mouseInfluence={1.2}
+          clickRipple={false}
+          intro
+          lightMode
+          opacity={0.55}
+          maxDevicePixelRatio={1.75}
+          style={{ width: "100%", height: "100%" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-neutral-0/72 via-neutral-0/52 to-neutral-0/76" />
+      </div>
+
+      <div className="relative z-10">
       {/* 1. INTERACTIVE 3D ORBIT HERO */}
       <OrbitHero totalTerkumpul={totalTerkumpul} donorCount={donors.length} />
 
@@ -144,7 +179,7 @@ export function LandingView() {
         <section
           id="dampak"
           ref={dampakRef}
-          className="bg-neutral-0 py-18 sm:py-24"
+          className="bg-transparent py-18 sm:py-24"
         >
           <div className="mx-auto max-w-[1040px] px-4 text-center sm:px-6">
             <h2 className="mx-auto max-w-[22ch] font-heading text-3xl font-semibold leading-[1.15] tracking-[-0.015em] text-balance text-primary-900 sm:text-4xl">
@@ -219,6 +254,7 @@ export function LandingView() {
 
       {/* 7. CLOSING CALL TO ACTION & FOOTER (Knock) */}
       <ClosingFooter />
+      </div>
     </div>
   );
 }

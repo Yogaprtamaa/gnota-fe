@@ -717,7 +717,7 @@ export function CreditShop({
 
   // GN-OTA Brand Theme Tokens (Blue, Sky, Navy Ink, Warm Gold Accent, Crisp White Paper)
   const css = `
-.${sc}{--paper:#ffffff;--paper2:#eff7fc;--ink:#104470;--ink2:rgba(16,68,112,.72);--ink3:rgba(16,68,112,.45);--line:#d8e5f1;--or:#286caf;--tl:#5fb2e4;--yl:#f8c040;--scr:#104470;--scr-ink:#dff0fa;--good:#1e7e4a;--bad:#c0392b;--mono:var(--font-mono),ui-monospace,SFMono-Regular,Menlo,monospace;--serif:var(--font-heading),Georgia,serif;color:var(--ink)}
+.${sc}{--paper:#ffffff;--paper2:#eff7fc;--ink:#104470;--ink2:rgba(16,68,112,.72);--ink3:rgba(16,68,112,.45);--line:#d8e5f1;--or:#286caf;--tl:#5fb2e4;--yl:#f8c040;--scr:#104470;--scr-ink:#dff0fa;--good:#1e7e4a;--bad:#c0392b;--glass:rgba(255,255,255,.4);--glass2:rgba(239,247,252,.38);--glass3:rgba(255,255,255,.26);--glass-strong:rgba(255,255,255,.62);--glass-bd:rgba(255,255,255,.72);--mono:var(--font-mono),ui-monospace,SFMono-Regular,Menlo,monospace;--serif:var(--font-heading),Georgia,serif;color:var(--ink)}
 @keyframes cs-scan{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
 @keyframes cs-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes cs-dot{0%,100%{opacity:.25}50%{opacity:1}}
@@ -737,8 +737,8 @@ export function CreditShop({
 @keyframes cs-caret{0%,49%{opacity:1}50%,100%{opacity:0}}
 .${sc} .cs-mv{transition-property:transform;transition-timing-function:cubic-bezier(.5,0,.25,1)}
 .${sc} .cs-in{animation:cs-in .35s cubic-bezier(.2,.8,.2,1) both}
-.${sc} .cs-btn{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-.${sc} .cs-btn:not(:disabled):active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.${sc} .cs-btn{border:1px solid var(--glass-bd);box-shadow:0 10px 24px -14px rgba(16,68,112,.55),inset 0 1px 0 rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);transition:transform .08s,box-shadow .08s}
+.${sc} .cs-btn:not(:disabled):active{transform:translateY(1px);box-shadow:0 4px 12px -10px rgba(16,68,112,.55),inset 0 1px 0 rgba(255,255,255,.55)}
 .${sc} .cs-btn:disabled{opacity:.45;cursor:not-allowed}
 .${sc} .cs-scroll::-webkit-scrollbar{width:6px}.${sc} .cs-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
 @media (prefers-reduced-motion: reduce){.${sc} *{animation-duration:1ms!important;transition-duration:1ms!important}}
@@ -751,11 +751,13 @@ export function CreditShop({
 
   return (
     <div
-      className={cn(sc, "relative w-full overflow-clip rounded-[24px] border-[1.5px]", className)}
+      className={cn(sc, "relative w-full overflow-clip rounded-[24px] border shadow-[0_28px_64px_-30px_rgba(16,68,112,0.42),inset_0_1px_0_rgba(255,255,255,0.7)]", className)}
       style={{
-        background: "var(--paper)",
-        borderColor: "var(--ink)",
+        background: "var(--glass)",
+        borderColor: "var(--glass-bd)",
         fontFamily: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
+        WebkitBackdropFilter: "blur(22px) saturate(150%)",
+        backdropFilter: "blur(22px) saturate(150%)",
         ...style,
       }}
     >
@@ -767,7 +769,7 @@ export function CreditShop({
           {/* live fund counter badge */}
           <div
             className="absolute right-3 top-3 z-30 flex items-stretch overflow-hidden rounded-full border-[1.5px] text-[11px]"
-            style={{ ...mono, borderColor: "var(--ink)", background: "var(--paper)", boxShadow: "2px 2px 0 var(--ink)" }}
+            style={{ ...mono, borderColor: "var(--glass-bd)", background: "var(--glass-strong)", boxShadow: "0 8px 18px -12px rgba(16,68,112,0.5)", WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)" }}
           >
             <span className="grid place-items-center px-3 font-bold" style={{ background: "var(--ink)", color: "var(--paper)" }}>
               {copy?.balancePrefix ?? "DANA"}
@@ -1165,7 +1167,7 @@ export function CreditShop({
           {/* status strip */}
           <div
             className="relative flex items-center gap-3 border-t-[1.5px] px-4 py-2.5 text-[11.5px] lg:absolute lg:inset-x-0 lg:bottom-0"
-            style={{ ...mono, borderColor: "var(--ink)", background: "var(--paper)" }}
+            style={{ ...mono, borderColor: "var(--glass-bd)", background: "var(--glass)", WebkitBackdropFilter: "blur(14px)", backdropFilter: "blur(14px)" }}
           >
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -1185,19 +1187,24 @@ export function CreditShop({
 
         {/* ── slip panel ── */}
         <aside
-          className="cs-scroll relative flex flex-col border-t-[1.5px] lg:h-[540px] lg:overflow-y-auto lg:border-l-[1.5px] lg:border-t-0"
-          style={{ borderColor: "var(--ink)", background: "var(--paper)" }}
+          className="cs-scroll relative flex flex-col border-t lg:h-[540px] lg:overflow-y-auto lg:border-l lg:border-t-0"
+          style={{
+            borderColor: "var(--glass-bd)",
+            background: "var(--glass-strong)",
+            WebkitBackdropFilter: "blur(18px) saturate(140%)",
+            backdropFilter: "blur(18px) saturate(140%)",
+          }}
         >
           <div
-            className="flex items-baseline justify-between border-b-[1.5px] px-5 py-3 text-[10.5px] uppercase tracking-[0.12em]"
-            style={{ ...mono, borderColor: "var(--ink)" }}
+            className="flex items-baseline justify-between border-b px-5 py-3 text-[10.5px] uppercase tracking-[0.12em]"
+            style={{ ...mono, borderColor: "var(--glass-bd)" }}
           >
             <span className="font-bold">{copy?.slipTitle ?? "Slip Penyaluran"}</span>
             <span style={{ color: "var(--ink3)" }}>№ {orderNo}</span>
           </div>
 
           {/* checklist */}
-          <ol className="grid grid-cols-5 border-b-[1.5px]" style={{ borderColor: "var(--ink)" }}>
+          <ol className="grid grid-cols-5 border-b" style={{ borderColor: "var(--glass-bd)" }}>
             {steps.map((s, i) => {
               const done = at(phase, s.done) && !!stamps[s.id];
               const active = at(phase, s.from) && !done;
@@ -1206,7 +1213,7 @@ export function CreditShop({
                   key={s.id}
                   className="flex flex-col gap-1 px-2 py-2.5"
                   style={{
-                    borderLeft: i ? "1.5px solid var(--ink)" : undefined,
+                    borderLeft: i ? "1px solid var(--glass-bd)" : undefined,
                     background: active ? "var(--yl)" : undefined,
                     color: active ? "#104470" : undefined,
                   }}
@@ -1307,7 +1314,7 @@ export function CreditShop({
                 <div className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--serif)" }}>
                   {copy?.checkoutHeading ?? "Konfirmasi Donasi"}
                 </div>
-                <div className="mt-4 rounded-2xl border-[1.5px] p-3.5" style={{ borderColor: "var(--ink)", background: "var(--paper2)" }}>
+                <div className="mt-4 rounded-2xl border p-3.5" style={{ borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-[13px] font-semibold">{pack.name}</span>
                     <span className="shrink-0 text-[13px] font-semibold tabular-nums">{fmtPrice(pack.price)}</span>
@@ -1339,8 +1346,8 @@ export function CreditShop({
                         aria-pressed={on}
                         className="flex items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left outline-none focus-visible:ring-2"
                         style={{
-                          borderColor: "var(--ink)",
-                          background: on ? "var(--paper2)" : "var(--paper)",
+                          borderColor: on ? "var(--ink)" : "var(--glass-bd)",
+                          background: on ? "var(--glass-strong)" : "var(--glass)",
                           boxShadow: on ? "3px 3px 0 var(--ink)" : undefined,
                         }}
                       >
@@ -1391,7 +1398,7 @@ export function CreditShop({
                 </div>
                 <div
                   className="relative mt-4 rounded-t-xl border-[1.5px] px-4 pb-5 pt-3 text-[11.5px] leading-[1.75]"
-                  style={{ ...mono, borderColor: "var(--ink)", background: "var(--paper2)" }}
+                  style={{ ...mono, borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}
                 >
                   <div className="text-center font-bold tracking-[0.16em]">
                     {depotTitle} {bayCode}
@@ -1461,7 +1468,7 @@ export function CreditShop({
                 </div>
                 <div
                   className="relative mt-4 h-[150px] overflow-hidden rounded-2xl border-[1.5px]"
-                  style={{ borderColor: "var(--ink)", background: "var(--paper2)" }}
+                  style={{ borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}
                 >
                   <canvas
                     ref={pad}
@@ -1483,7 +1490,7 @@ export function CreditShop({
                     type="button"
                     onClick={clearPad}
                     className="absolute right-2 top-2 rounded-full border-[1.5px] px-2.5 py-0.5 text-[10px] uppercase"
-                    style={{ ...mono, borderColor: "var(--ink)", background: "var(--paper)" }}
+                    style={{ ...mono, borderColor: "var(--glass-bd)", background: "var(--glass-strong)" }}
                   >
                     {copy?.clearLabel ?? "Hapus"}
                   </button>
@@ -1511,7 +1518,7 @@ export function CreditShop({
                 <div className="mt-1.5 text-[12px]" style={{ color: "var(--ink2)" }}>
                   {copy?.deliveredSubtitle ?? `Tercatat, ditandatangani, dan masuk ke pos RAB ${workspace}.`}
                 </div>
-                <div className="relative mt-6 rounded-2xl border-[1.5px] p-4" style={{ borderColor: "var(--ink)", background: "var(--paper2)" }}>
+                <div className="relative mt-6 rounded-2xl border-[1.5px] p-4" style={{ borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}>
                   <div className="text-[10.5px] font-bold uppercase tracking-[0.12em]" style={mono}>
                     {copy?.balanceCardLabel ?? "Total Dana Terhimpun"}
                   </div>
@@ -1523,7 +1530,7 @@ export function CreditShop({
                   </div>
                   <span
                     className="absolute -right-2 -top-4 rounded-full border-[2px] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]"
-                    style={{ ...mono, borderColor: "var(--good)", color: "var(--good)", background: "var(--paper)", transform: "rotate(6deg)" }}
+                    style={{ ...mono, borderColor: "var(--good)", color: "var(--good)", background: "var(--glass-strong)", transform: "rotate(6deg)" }}
                   >
                     {copy?.deliveredStamp ?? "Tercatat"}
                   </span>
@@ -1533,7 +1540,7 @@ export function CreditShop({
                     type="button"
                     onClick={reset}
                     className="cs-btn flex h-12 w-full items-center justify-between rounded-full px-5 text-[12.5px] font-bold uppercase tracking-[0.08em] outline-none focus-visible:ring-2"
-                    style={{ ...mono, background: "var(--paper)", color: "var(--ink)" }}
+                    style={{ ...mono, background: "var(--glass-strong)", color: "var(--ink)" }}
                   >
                     <span>{copy?.newOrderLabel ?? "Kirim donasi lagi"}</span>
                     <span>→</span>

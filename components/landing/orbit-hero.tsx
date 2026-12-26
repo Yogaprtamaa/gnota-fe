@@ -1260,7 +1260,7 @@ function OrbitApp({ totalTerkumpul, donorCount }) {
 // Scoped stylesheet harmonized with GN-OTA tokens
 init_assets();
 var css = `@font-face{font-family:'Orbit Libre Caslon';font-style:normal;font-weight:400;font-display:swap;src:url('https://cdn.21st.dev/assets/mirror/d7/d7157ad1851673258b7bf8b9d16654e90ca5f2d687aa0c71506d83266e0a20a2.woff2') format('woff2')}
-.orbit-delivery{font-family:var(--font-sans);color:#104470;background:#eff7fc;text-rendering:optimizeLegibility;font-weight:400;color-scheme:light;width:100%;isolation:isolate;--orbit-bg:radial-gradient(ellipse at 6% 15%,#ffffff 0%,#f5faff 40%,#e6f2fb 100%);--orbit-ink:#104470;--orbit-muted:#546577;--orbit-nav:#184c84;--orbit-accent:#286caf;--orbit-cloud:1}
+.orbit-delivery{font-family:var(--font-sans);color:#104470;background:transparent;text-rendering:optimizeLegibility;font-weight:400;color-scheme:light;width:100%;isolation:isolate;--orbit-bg:radial-gradient(ellipse at 6% 15%,rgba(255,255,255,0.78) 0%,rgba(245,250,255,0.48) 42%,rgba(230,242,251,0.58) 100%);--orbit-ink:#104470;--orbit-muted:#546577;--orbit-nav:#184c84;--orbit-accent:#286caf;--orbit-cloud:1}
 .orbit-delivery *{box-sizing:border-box}
 .orbit-delivery button,.orbit-delivery a{-webkit-tap-highlight-color:transparent}
 .orbit-delivery button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}

@@ -130,7 +130,7 @@ export function ProgramOrbitShowcase() {
   return (
     <section
       aria-label="Sorotan program prioritas yayasan"
-      className="bg-neutral-0"
+      className="bg-transparent"
     >
       <DishOrbitCarousel
         dishes={dishes}

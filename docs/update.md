@@ -4,6 +4,53 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-12-26 — Animasi Scroll di Halaman Detail Program
+- Menambah koreografi GSAP ScrollTrigger di `ProgramDetailView`: latar LineWaves bergeser halus mengikuti scroll (scrub), elemen hero muncul bertahap (stagger), foto program parallax lembut, setiap panel (RAB, Perkembangan, Penerima, Donatur, panel donasi sticky) muncul saat masuk viewport, kartu-kartu di dalamnya stagger, semua progress bar tumbuh dari kiri, dan kartu "Program Lainnya" muncul bergiliran.
+- Menghormati `prefers-reduced-motion` (tanpa animasi), memakai `once: true` agar tidak berulang, dan `ScrollTrigger.refresh()` setelah layout siap.
+- File berubah: `components/landing/program-detail-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Halaman Detail Program (`/program/[id]`) Jadi Kaca
+- Menambahkan latar `LineWaves` full-bleed (fixed, warna navy/sky, light mode) + wash gradasi pada `ProgramDetailView` agar senada dengan landing dan `/salurkan`; konten dibungkus layer `z-10`.
+- Mengubah seluruh permukaan halaman detail program menjadi glass: header sticky, tombol Bagikan/Kembali/CTA, badge status & chip, kartu fakta cepat, bingkai foto program, strip funding, panel RAB/Perkembangan/Penerima/Donatur, panel sticky "Salurkan Dukungan" (termasuk pill nominal & catatan dampak), serta kartu "Program Lainnya" — semua memakai border putih, `bg-neutral-0/55–65`, `backdrop-blur`, ring, dan shadow biru lembut.
+- File berubah: `components/landing/program-detail-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Panel Robot `CreditShop` Jadi Kaca (Glassmorphism)
+- Mengubah seluruh permukaan `CreditShop` (`components/ui/credit-shop.tsx`) menjadi kaca tanpa mengubah animasi robot/blueprint: token `--glass`, `--glass2`, `--glass-strong`, `--glass-bd`; root panel transparan + `backdrop-filter: blur(22px) saturate(150%)` + border/kilau putih lembut; badge DANA, strip status, panel slip kanan, kartu ringkasan/pilihan bank/tanda tangan/delivered, dan tombol `.cs-btn` semuanya memakai permukaan kaca dan bayangan tipis (bukan hard-shadow neo-brutal).
+- Menipiskan bingkai luar `CreditShop` di `/salurkan` (tahap 2) agar kaca internalnya yang bekerja dan LineWaves tembus.
+- File berubah: `components/ui/credit-shop.tsx`, `components/landing/salurkan-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — LineWaves Masuk ke Landing Page (`/`)
+- Memasang `LineWaves` sebagai latar fixed full-page di `LandingView` dengan palet GN-OTA mode terang dan veil lembut; seluruh konten landing dibungkus `relative z-10`.
+- Membuat seksi-seksi landing transparan/translucent agar arus garis LineWaves terlihat: hero `OrbitHero` (background `.orbit-delivery` & `--orbit-bg` jadi kaca tipis), `TentangEditorial`, seksi `#dampak`, `ProgramOrbitShowcase` (+ `.dsh-root` 68% transparan), `DonationJourney3D`, `DonationNotebookCta`, dan `LandingExtras`/FAQ; seksi yang punya latar khas sendiri (sunburst `ProgramFanDeck`, WebGL `ClosingFooter`) tetap.
+- File berubah: `components/landing/landing-view.tsx`, `components/landing/orbit-hero.tsx`, `components/landing/tentang-editorial.tsx`, `components/landing/program-orbit-showcase.tsx`, `components/ui/dish-orbit-carousel.tsx`, `components/landing/donation-journey-3d.tsx`, `components/landing/donation-notebook-cta.tsx`, `components/landing/landing-extras.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Samakan UI Tahap 2 `/salurkan` (Robot Checkout) dengan Gaya Editorial Glass
+- Menyelaraskan tahap verifikasi/pembayaran `/salurkan` dengan tahap 1: top bar minimal (`{org.singkatan}` + tombol `Beranda` kaca), header editorial terpusat (eyebrow, judul `Fraunces`, deskripsi), chip kaca untuk Donatur / Tujuan / Total, serta tombol aksi kaca (`Ubah Rincian Donasi`, `Cetak Kwitansi` saat tersedia).
+- Membungkus `CreditShop` dalam bingkai panel kaca `glassSurface` (ring putih + `backdrop-blur-2xl` + kilau atas) tanpa mengubah konsep/animasi robot R-07, Q-1, D-2 maupun isi mesin kasir/blueprint-nya.
+- File berubah: `components/landing/salurkan-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Pasang Anime.js Editor (`@animatorkit/editor`)
+- Menjalankan setup editor lewat `npx @animatorkit/editor` (butuh Node 22+/26; memakai Homebrew Node 26). Editor membutuhkan Node ≥22 karena memakai `fs.globSync`; Node default proyek v20.19.0 gagal.
+- Menambahkan devDependency `@animatorkit/editor@1.2.0`, script `pnpm run editor`, file `editor.config.json`, dan aturan editor di `AGENTS.md`.
+- Langkah lanjut: jalankan `pnpm run editor` di samping `pnpm dev`, lalu impor `import '@animatorkit/editor'` sebelum kode animasi di halaman terkait.
+- File berubah: `package.json`, `pnpm-lock.yaml`, `AGENTS.md`, `editor.config.json` (baru), `docs/update.md`.
+
+## 2026-12-26 — LineWaves di `/salurkan` + Redesign Checkout Editorial Glass
+- Menambahkan komponen React Bits **LineWaves** (`components/LineWaves.jsx`, `components/LineWaves.css`) via registry `@react-bits/LineWaves-JS-CSS` (diambil dari shadcn registry karena CLI shadcn butuh `components.json`), diperbaiki agar lolos aturan `react-hooks/refs` (update ref pindah ke `useEffect`).
+- Memasang LineWaves sebagai latar full-bleed `/salurkan` dengan palet GN-OTA (`#286caf`, `#5fb2e4`, `#184c84`) mode terang, garis halus bergelombang + pita cahaya melayang, ditutup veil lembut agar teks tetap terbaca; latar dipakai bersama di tahap 1 (form), tahap 2 (checkout), dan tahap 3 (kwitansi).
+- Merombak total tahap 1 `/salurkan` dari layout fintech 3 kolom padat menjadi **editorial glass checkout** yang selaras landing: header editorial terpusat (Fraunces + eyebrow kecil + 3 chip kepercayaan kaca), panel form kaca tunggal `bg-neutral-0/62` + `backdrop-blur-2xl` dengan pemisah tipis dan bagian bernomor (`01 Nominal`, `02 Kanal Pembayaran`, `03 Identitas Donatur`), serta rail kanan sticky berisi kartu program berfoto sampul + switcher `Tujuan Program / Aktivitas Live`, kartu estimasi dampak, rincian penyaluran, dan CTA `Lanjut Checkout`.
+- File berubah: `components/LineWaves.jsx`, `components/LineWaves.css` (baru), `components/landing/salurkan-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Tampilan Kaca (Glassmorphism) Halaman Pendaftaran Relawan
+- Mengubah halaman `/relawan/daftar/[id]` menjadi permukaan kaca: latar biru bergradasi dengan tiga sapuan warna lembut (`primary-500`, `sky-400`, `accent-400`) di belakang pola kubus isometrik yang diperjelas.
+- Kartu formulir, kartu status, dan kartu "tidak ditemukan" kini memakai `bg-neutral-0/55` + `backdrop-blur-2xl` + ring `white/60` dan kilau cahaya halus di tepi atas; input/select/textarea memakai kaca `bg-neutral-0/60` dengan `backdrop-blur-sm`; pil lowongan dan tombol kirim diberi lapisan kaca/kilau tipis.
+- File berubah: `components/relawan/relawan-daftar-view.tsx`, `docs/update.md`.
+
+## 2026-12-26 — Warna Dek Kartu Program Disatukan ke Palet Navy-Gold
+- Menghapus variasi warna permukaan kartu (hijau semantik, biru langit, navy) dan sunburst pastel yang berganti-ganti hue pada seksi `#program`; seluruh kartu kini memakai `primary-700` (`#184c84`), pil memakai `primary-500` (`#286caf`), dan latar sinar memakai `primary-50`/`primary-100` yang konsisten.
+- Mengganti permukaan kaca transparan (`bg-white/18`, `ring-white/35`, `backdrop-blur`) dengan warna solid token, serta menipiskan bayangan kartu; aksen `accent-400` (gold) dibatasi untuk CTA dan progress bar.
+- File berubah: `components/landing/program-fan-deck.tsx`, `components/landing/program-detail-view.tsx`, `docs/update.md`.
+
 ## 2026-12-26 — Skill `better-typography`, font `Fraunces` + `IBM Plex Sans`, Hero 3D Orbit, Alur Donasi 3D Scroll Three.js, & halaman `/salurkan`
 - **Instalasi skill `better-typography`**: Memasang skill `jakubkrehel/skills` (`better-typography`) ke `.agents/skills/better-typography` dan menerapkan seluruh aturan tipografi pada fondasi global serta halaman depan publik (`/`).
 - **Pergantian pasangan font berkarakter (`app/layout.tsx`, `app/globals.css`)**:

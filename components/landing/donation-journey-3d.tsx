@@ -185,7 +185,7 @@ export function DonationJourney3D({
       id="alur-donasi"
       ref={sectionRef}
       aria-label="Peta sebaran donasi Nusantara"
-      className="relative h-[400vh] bg-gradient-to-b from-[#ffffff] via-[#f6fafe] to-[#ffffff] text-neutral-800 sm:h-[430vh]"
+      className="relative h-[400vh] bg-gradient-to-b from-neutral-0/72 via-[#f6fafe]/52 to-neutral-0/72 text-neutral-800 sm:h-[430vh]"
     >
       {/* Full-bleed sticky viewport stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">

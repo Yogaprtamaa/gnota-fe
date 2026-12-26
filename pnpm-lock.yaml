@@ -45,6 +45,9 @@ importers:
         specifier: ^0.188.0
         version: 0.188.0
     devDependencies:
+      '@animatorkit/editor':
+        specifier: 1.2.0
+        version: 1.2.0(@types/three@0.188.0)(animejs@5.1.0(@types/three@0.188.0)(three@0.188.0))(three@0.188.0)
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
@@ -78,6 +81,22 @@ packages:
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
+
+  '@animatorkit/editor@1.2.0':
+    resolution: {integrity: sha512-Vif4V9W4Yro748faJ+haz8kFlBfk+bAWo/emYObYdomQ765NSwOQahCZXBACiO2Ti8eYRftYScU9PN+k2pn86g==}
+    hasBin: true
+    peerDependencies:
+      '@types/three': '>=0.150.0'
+      animejs: ^5.1.0
+      three: '>=0.150.0'
+      vite: '>=5.0.0'
+    peerDependenciesMeta:
+      '@types/three':
+        optional: true
+      three:
+        optional: true
+      vite:
+        optional: true
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -776,6 +795,11 @@ packages:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
+
+  acorn-typescript@1.4.13:
+    resolution: {integrity: sha512-xsc9Xv0xlVfwp2o7sQ+GCQ1PgbkdcpWdTzrwXxO3xDMTAywVS3oXVOcOHuRjAPkS4P9b+yc/qNF15460v+jp4Q==}
+    peerDependencies:
+      acorn: '>=8.9.0'
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
@@ -2138,6 +2162,15 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
+  '@animatorkit/editor@1.2.0(@types/three@0.188.0)(animejs@5.1.0(@types/three@0.188.0)(three@0.188.0))(three@0.188.0)':
+    dependencies:
+      acorn: 8.19.0
+      acorn-typescript: 1.4.13(acorn@8.19.0)
+      animejs: 5.1.0(@types/three@0.188.0)(three@0.188.0)
+    optionalDependencies:
+      '@types/three': 0.188.0
+      three: 0.188.0
+
   '@babel/code-frame@7.29.7':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.7
@@ -2773,6 +2806,10 @@ snapshots:
     optional: true
 
   acorn-jsx@5.3.2(acorn@8.19.0):
+    dependencies:
+      acorn: 8.19.0
+
+  acorn-typescript@1.4.13(acorn@8.19.0):
     dependencies:
       acorn: 8.19.0
 

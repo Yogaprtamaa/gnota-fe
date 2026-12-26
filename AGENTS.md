@@ -32,3 +32,7 @@ Aturan:
 - Jangan push tanpa entri `docs/update.md` yang sesuai dengan perubahan.
 - Tulis bahasa manusia, bukan daftar commit mentah.
 - Satu entri per sesi kerja / per push, bukan per file.
+
+<!-- BEGIN:animejs-editor-rules -->
+Before writing animation code, read node_modules/@animatorkit/editor/docs/agents.md and follow its rules.
+<!-- END:animejs-editor-rules -->

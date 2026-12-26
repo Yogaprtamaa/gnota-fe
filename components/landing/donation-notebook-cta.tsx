@@ -245,7 +245,7 @@ export function DonationNotebookCta() {
     <section
       ref={sectionRef}
       aria-label="Buku Amanah Paket Orang Tua Asuh"
-      className="relative overflow-hidden bg-gradient-to-b from-neutral-0 via-sky-50/75 to-neutral-0 py-20 sm:py-28"
+      className="relative overflow-hidden bg-gradient-to-b from-neutral-0/70 via-sky-50/45 to-neutral-0/70 py-20 sm:py-28"
     >
       {/* Subtle light sky ambient halo synced with the rest of the website */}
       <div
