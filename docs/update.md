@@ -4,6 +4,12 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-12-29 — Dokumentasi Ringkasan Keseluruhan Project (`docs/project-overview.md`)
+- Membuat dokumen ringkasan menyeluruh proyek di `docs/project-overview.md` sebagai panduan onboarding cepat bagi AI agent lain maupun developer baru.
+- Mencakup ringkasan bisnis (portal publik & portal internal multi-yayasan), tech stack & perintah `pnpm`, struktur direktori, peta seluruh route, model domain (3 role inti & ketertelusuran dana `Donatur → Donasi → Alokasi → AlokasiItem → Realisasi`), sistem desain/tipografi/animasi, aturan wajib kerja, serta indeks seluruh dokumen di `docs/`.
+- Menghapus `docs/handoff.md` yang sudah tidak diperlukan.
+- File ditambah/diubah/dihapus: `docs/project-overview.md` (baru), `docs/handoff.md` (dihapus), `docs/update.md`.
+
 ## 2026-12-26 — Animasi Scroll di Halaman Detail Program
 - Menambah koreografi GSAP ScrollTrigger di `ProgramDetailView`: latar LineWaves bergeser halus mengikuti scroll (scrub), elemen hero muncul bertahap (stagger), foto program parallax lembut, setiap panel (RAB, Perkembangan, Penerima, Donatur, panel donasi sticky) muncul saat masuk viewport, kartu-kartu di dalamnya stagger, semua progress bar tumbuh dari kiri, dan kartu "Program Lainnya" muncul bergiliran.
 - Menghormati `prefers-reduced-motion` (tanpa animasi), memakai `once: true` agar tidak berulang, dan `ScrollTrigger.refresh()` setelah layout siap.
