@@ -3,6 +3,49 @@
 Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENTS.md`](../AGENTS.md).
 
 ---
+## 2026-12-30 — Drawer Detail Interaktif (Relawan & Donatur), UI Primitives, Pembaruan Login & Verifikasi Build
+
+### Added
+- **Reusable UI Primitives**:
+  - `components/ui/slide-over-drawer.tsx`: panel *slide-over* aksesibel (`role="dialog"`, `aria-modal="true"`, *focus trap* `Tab`/`Shift+Tab`, penutupan `Escape` & backdrop, penguncian scroll body, serta `onCloseRef` untuk mencegah *focus jump* saat *parent* re-render).
+  - `components/ui/filter-dropdown.tsx`: komponen dropdown filter reusable untuk penyaringan daftar data.
+- **Alur Hover-Clickable & Detail Relawan (`/relawan`)**:
+  - `components/relawan/types.ts`: kontrak tipe domain pendaftar relawan.
+  - `components/relawan/pendaftar-table.tsx`: pola *accessible clickable row* (tombol semantik pada nama pendaftar untuk keyboard/*screen reader*, indikator `Detail >` saat *hover*/*focus*, serta *event guard* agar seleksi teks dan klik `Terima`/`Tolak` tidak memicu drawer).
+  - `components/relawan/relawan-detail-drawer.tsx`: panel detail profil relawan, fitur salin kontak dengan *feature detection* Clipboard API, dan aksi `Terima`/`Tolak`.
+- **Alur Hover-Clickable & Detail Donatur (`/donatur`)**:
+  - `components/donatur/donatur-config.ts`: *single source of truth* tipe domain, konfigurasi rating `A`/`B`/`C`, dan helper format mata uang Rupiah.
+  - `components/donatur/donatur-table.tsx`: tabel donatur *hover-clickable* dengan *event guard*, tombol ubah rating cepat (`A`/`B`/`C`), dan perbaikan lebar kolom anti-*clipping*.
+  - `components/donatur/donatur-detail-drawer.tsx`: panel detail berbasis `SlideOverDrawer` berisi ringkasan donasi & kehadiran, pengubah rating langsung yang tersinkronisasi, daftar riwayat event, serta tautan ke halaman histori penuh (`/donatur/[id]`).
+- **Modul Auth / Login (`/login`)**:
+  - `components/auth/login-sky-backdrop.tsx`: komponen latar visual baru untuk halaman autentikasi.
+
+### Changed
+- **Single Source of Truth State (`selectedId` -> *Derived State*)**:
+  - Halaman `/relawan` dan `/donatur` hanya menyimpan ID aktif (`selectedRelawanId` / `selectedDonaturId`) dan menurunkan data drawer dari daftar utama via `useMemo`, sehingga perubahan status/rating langsung sinkron antara tabel, KPI, dan drawer.
+- **Perbaikan Layout & Anti-Clipping Tabel**:
+  - Menerapkan `whitespace-nowrap` dan `tabular-nums` pada ID, nomor kontak, kuota, nominal Rupiah (`Rp\u00A0...`), dan tombol aksi di tabel `/relawan` dan `/donatur`.
+  - Menjadikan nama donatur pada tab *Semua Histori Event* di `/donatur` dapat diklik untuk membuka `DonaturDetailDrawer`.
+- **Halaman Login & Styling Global**:
+  - Memperbarui tampilan dan alur interaksi pada `app/(auth)/login/page.tsx`, `components/auth/login-form.tsx`, serta token/styling pada `app/globals.css`.
+- **Konfigurasi Editor Tailwind CSS v4 (`.vscode/settings.json`)**:
+  - Mengasosiasikan `**/globals.css` ke bahasa `tailwindcss` untuk menghilangkan warning *false-positive* `unknownAtRules` pada `@theme` tanpa mematikan validasi CSS standar.
+
+### Fixed
+- **TypeScript `TS2345` (`ToastTone`)**: menyelaraskan parameter tone pada pemanggilan `useToast()` di `components/relawan/relawan-detail-drawer.tsx`.
+- **TypeScript `TS2344` (`AppPageConfig<"/relawan">`)**: memulihkan struktur lengkap dan `export default` di `app/(dashboard)/relawan/page.tsx`.
+- **ESLint `react-hooks/refs`**: memisahkan data murni `activeChips` (`{ id, label }`) dari *event handler* terpusat (`switch (chipId)`) di `app/(dashboard)/donatur/page.tsx` agar tidak ada akses/referensi `ref` pada fase render.
+
+### Verification
+- `pnpm exec next typegen` — Lulus (*Types generated successfully*)
+- `pnpm exec tsc --noEmit` — Lulus (0 error)
+- `pnpm lint` (`eslint`) — Lulus (0 error, 0 warning)
+- `pnpm build` (Next.js `16.4.6`, Turbopack) — Lulus (`27/27` halaman ter-generate)
+
+### Technical Debt / Next Steps
+- Migrasikan `components/relawan/relawan-detail-drawer.tsx` agar menggunakan primitive `SlideOverDrawer` yang sama dengan modul Donatur.
+- Sinkronkan `selectedRelawanId` / `selectedDonaturId` ke query string URL (`?detail=<id>`) saat integrasi API backend Laravel (`/api/v1/relawan` & `/api/v1/donatur`).
+- Tambahkan *automated testing* (Vitest + React Testing Library untuk *focus trap* drawer & *event guard* baris tabel; Playwright E2E untuk alur `/login`, `/relawan`, dan `/donatur`).
 
 ## 2026-12-29 — Dokumentasi Ringkasan Keseluruhan Project (`docs/project-overview.md`)
 - Membuat dokumen ringkasan menyeluruh proyek di `docs/project-overview.md` sebagai panduan onboarding cepat bagi AI agent lain maupun developer baru.
