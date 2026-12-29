@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "**/globals.css": "tailwindcss"
+    }
+}
+
