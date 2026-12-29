@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <div className="relative isolate flex min-h-dvh w-full flex-col overflow-x-clip">
-      {/* Sesuaikan ekstensi (.jpg / .webp / .png) dengan file di public/images/ */}
-      <LoginSkyBackdrop cloudImageSrc="/images/login-clouds.jpg" />
+      <LoginSkyBackdrop />
       <LoginForm />
     </div>
   );
