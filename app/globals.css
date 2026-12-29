@@ -148,11 +148,66 @@
   }
 }
 
+@layer components {
+  .login-sky-canvas {
+    background-color: var(--color-sky-200);
+    background-image:
+      /* Cahaya lembut di pojok kiri atas agar kontras logo primary-900 tetap >7:1 */
+      radial-gradient(ellipse 34% 26% at 8% 8%,
+        color-mix(in srgb, var(--color-sky-100) 78%, transparent) 0%,
+        transparent 75%),
+      /* Sorotan cerah di atas kartu seperti referensi */
+      radial-gradient(ellipse 56% 44% at 50% 24%,
+        color-mix(in srgb, var(--color-sky-100) 54%, transparent) 0%,
+        transparent 72%),
+      /* Kedalaman biru langit atas berbasis token sky-400 GN-OTA */
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--color-sky-400) 82%, var(--color-sky-200)) 0%,
+        color-mix(in srgb, var(--color-sky-400) 42%, var(--color-sky-200)) 36%,
+        var(--color-sky-100) 72%,
+        var(--color-sky-50) 100%);
+  }
+
+  .login-glass-card {
+    background-color: var(--color-neutral-0);
+    background-image: linear-gradient(180deg,
+        color-mix(in srgb, var(--color-sky-200) 62%, var(--color-neutral-0)) 0%,
+        color-mix(in srgb, var(--color-sky-100) 45%, var(--color-neutral-0)) 24%,
+        color-mix(in srgb, var(--color-neutral-0) 97%, var(--color-sky-50)) 42%,
+        var(--color-neutral-0) 100%);
+    border: 1px solid var(--color-neutral-0);
+    border-color: color-mix(in srgb, var(--color-neutral-0) 95%, var(--color-sky-200));
+    box-shadow:
+      0 28px 64px -22px color-mix(in srgb, var(--color-primary-700) 22%, transparent),
+      0 8px 24px -10px color-mix(in srgb, var(--color-sky-400) 28%, transparent),
+      inset 0 1px 0 0 var(--color-neutral-0);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .login-icon-tile {
+    background-color: var(--color-neutral-0);
+    background-image: linear-gradient(180deg,
+        var(--color-neutral-0) 0%,
+        color-mix(in srgb, var(--color-sky-50) 85%, var(--color-neutral-0)) 100%);
+    border: 1px solid var(--color-sky-200);
+    border-color: color-mix(in srgb, var(--color-neutral-0) 95%, var(--color-sky-200));
+    box-shadow:
+      0 10px 24px -10px color-mix(in srgb, var(--color-primary-700) 24%, transparent),
+      0 2px 6px -2px color-mix(in srgb, var(--color-primary-900) 8%, transparent);
+  }
+
+  .login-enter {
+    animation: login-surface-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -164,6 +219,7 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   to {
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
@@ -174,6 +230,7 @@
   from {
     transform: scaleX(1);
   }
+
   to {
     transform: scaleX(0);
   }
@@ -198,16 +255,19 @@
   from {
     transform: translate(-50%, -50%) rotate(0deg);
   }
+
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
 @keyframes gnota-card-float {
+
   0%,
   100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-6px);
   }
@@ -217,8 +277,21 @@
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes login-surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -239,16 +312,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .toast-enter,
   .toast-exit {
     animation: none;
   }
+
   .toast-progress-bar {
     animation: none;
   }
+
   .gnota-sunburst-spin,
   .gnota-card-float,
   .gnota-marquee-track {
+    animation: none;
+  }
+
+  .login-enter {
     animation: none;
   }
 }
