@@ -181,6 +181,7 @@ Identitas lembaga (nama, singkatan, tagline, deskripsi, domain email) tidak di-h
 
 | File | Isi |
 |---|---|
+| [`docs/frontend-standards.md`](./frontend-standards.md) | Standar engineering frontend (Code Quality, Reliability, Performance, Maintainability, A11y, Security). |
 | [`docs/update.md`](./update.md) | Riwayat perubahan kronologis (terbaru di atas) — sumber kebenaran progres terkini. |
 | [`docs/status.md`](./status.md) | Ringkasan status modul demo, batasan prototype, dan prioritas P0 produksi. |
 | [`docs/prd-status.md`](./prd-status.md) | Matriks kesiapan fitur terhadap PRD v0.2 per FR/fase. |

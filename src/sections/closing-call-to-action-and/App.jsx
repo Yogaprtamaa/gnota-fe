@@ -4,28 +4,91 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useOrg } from "@/components/layout/org-context";
+import { safeGetStorageItem, safeSetStorageItem } from "@/lib/storage";
 import Field from "./Field";
 
 const socialLinks = [
   {
     label: "X",
     href: "#tentang",
-    svg: '<svg viewBox="-0.1 0 24.1 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" style="transform:scale(.8) translateY(1px)"><path d="M18.8799 0H22.5599L14.4799 9.2L23.9199 21.68H16.5119L10.7119 14.096L4.07187 21.68H0.391865L8.95187 11.84L-0.0881348 0H7.50387L12.7439 6.928L18.8799 0ZM17.5919 19.52H19.6319L6.43187 2.08H4.23986L17.5919 19.52Z" fill="currentColor"></path></svg>',
+    icon: (
+      <svg
+        viewBox="-0.1 0 24.1 22"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-6 w-6"
+        style={{ transform: "scale(.8) translateY(1px)" }}
+        aria-hidden="true"
+      >
+        <path
+          d="M18.8799 0H22.5599L14.4799 9.2L23.9199 21.68H16.5119L10.7119 14.096L4.07187 21.68H0.391865L8.95187 11.84L-0.0881348 0H7.50387L12.7439 6.928L18.8799 0ZM17.5919 19.52H19.6319L6.43187 2.08H4.23986L17.5919 19.52Z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
   },
   {
     label: "GitHub",
     href: "#program",
-    svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.227 3A9.228 9.228 0 0 0 3 12.228a9.23 9.23 0 0 0 6.31 8.756c.462.085.63-.2.63-.445 0-.22-.007-.8-.012-1.57-2.567.558-3.109-1.236-3.109-1.236-.42-1.067-1.024-1.35-1.024-1.35-.838-.572.063-.561.063-.561.926.065 1.413.95 1.413.95.824 1.41 2.16 1.004 2.686.767.084-.596.322-1.002.586-1.233-2.049-.233-4.203-1.025-4.203-4.56 0-1.008.36-1.831.95-2.477-.096-.233-.412-1.171.09-2.442 0 0 .775-.248 2.538.946a8.861 8.861 0 0 1 2.31-.31 8.84 8.84 0 0 1 2.31.31c1.762-1.194 2.535-.946 2.535-.946.503 1.27.187 2.209.092 2.442.592.646.948 1.469.948 2.476 0 3.546-2.157 4.325-4.213 4.554.331.285.627.848.627 1.709 0 1.233-.012 2.228-.012 2.53 0 .248.167.535.635.445A9.228 9.228 0 0 0 12.227 3" fill="currentColor"></path></svg>',
+    icon: (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-6 w-6"
+        aria-hidden="true"
+      >
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12.227 3A9.228 9.228 0 0 0 3 12.228a9.23 9.23 0 0 0 6.31 8.756c.462.085.63-.2.63-.445 0-.22-.007-.8-.012-1.57-2.567.558-3.109-1.236-3.109-1.236-.42-1.067-1.024-1.35-1.024-1.35-.838-.572.063-.561.063-.561.926.065 1.413.95 1.413.95.824 1.41 2.16 1.004 2.686.767.084-.596.322-1.002.586-1.233-2.049-.233-4.203-1.025-4.203-4.56 0-1.008.36-1.831.95-2.477-.096-.233-.412-1.171.09-2.442 0 0 .775-.248 2.538.946a8.861 8.861 0 0 1 2.31-.31 8.84 8.84 0 0 1 2.31.31c1.762-1.194 2.535-.946 2.535-.946.503 1.27.187 2.209.092 2.442.592.646.948 1.469.948 2.476 0 3.546-2.157 4.325-4.213 4.554.331.285.627.848.627 1.709 0 1.233-.012 2.228-.012 2.53 0 .248.167.535.635.445A9.228 9.228 0 0 0 12.227 3"
+          fill="currentColor"
+        />
+      </svg>
+    ),
   },
   {
     label: "LinkedIn",
     href: "#tentang",
-    svg: '<svg width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.128 4.975c0 1.076-.82 1.947-2.101 1.947-1.232 0-2.052-.87-2.026-1.947C2.975 3.845 3.795 3 5.05 3c1.258 0 2.053.846 2.077 1.975ZM3.104 21V8.46H7V21H3.104Zm7.02-8.54c0-1.564-.052-2.897-.103-4h3.385l.18 1.718h.077c.512-.795 1.794-2 3.871-2 2.564 0 4.487 1.693 4.487 5.384v7.437h-3.897V14.05c0-1.616-.564-2.718-1.974-2.718-1.077 0-1.718.744-1.974 1.461-.103.257-.153.615-.153.975V21h-3.897l-.002-8.539Z" fill="currentColor"></path></svg>',
+    icon: (
+      <svg
+        width="24"
+        height="24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-6 w-6"
+        aria-hidden="true"
+      >
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M7.128 4.975c0 1.076-.82 1.947-2.101 1.947-1.232 0-2.052-.87-2.026-1.947C2.975 3.845 3.795 3 5.05 3c1.258 0 2.053.846 2.077 1.975ZM3.104 21V8.46H7V21H3.104Zm7.02-8.54c0-1.564-.052-2.897-.103-4h3.385l.18 1.718h.077c.512-.795 1.794-2 3.871-2 2.564 0 4.487 1.693 4.487 5.384v7.437h-3.897V14.05c0-1.616-.564-2.718-1.974-2.718-1.077 0-1.718.744-1.974 1.461-.103.257-.153.615-.153.975V21h-3.897l-.002-8.539Z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
   },
   {
     label: "YouTube",
     href: "#program",
-    svg: '<svg width="24" height="24" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"><path d="M 88.119 23.338 c -1.035 -3.872 -4.085 -6.922 -7.957 -7.957 C 73.144 13.5 45 13.5 45 13.5 s -28.144 0 -35.162 1.881 c -3.872 1.035 -6.922 4.085 -7.957 7.957 C 0 30.356 0 45 0 45 s 0 14.644 1.881 21.662 c 1.035 3.872 4.085 6.922 7.957 7.957 C 16.856 76.5 45 76.5 45 76.5 s 28.144 0 35.162 -1.881 c 3.872 -1.035 6.922 -4.085 7.957 -7.957 C 90 59.644 90 45 90 45 S 90 30.356 88.119 23.338 z M 36 58.5 v -27 L 59.382 45 L 36 58.5 z" fill="currentColor"></path></svg>',
+    icon: (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 90 90"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-6 w-6"
+        aria-hidden="true"
+      >
+        <path
+          d="M 88.119 23.338 c -1.035 -3.872 -4.085 -6.922 -7.957 -7.957 C 73.144 13.5 45 13.5 45 13.5 s -28.144 0 -35.162 1.881 c -3.872 1.035 -6.922 4.085 -7.957 7.957 C 0 30.356 0 45 0 45 s 0 14.644 1.881 21.662 c 1.035 3.872 4.085 6.922 7.957 7.957 C 16.856 76.5 45 76.5 45 76.5 s 28.144 0 35.162 -1.881 c 3.872 -1.035 6.922 -4.085 7.957 -7.957 C 90 59.644 90 45 90 45 S 90 30.356 88.119 23.338 z M 36 58.5 v -27 L 59.382 45 L 36 58.5 z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
   },
 ];
 
@@ -36,9 +99,7 @@ function Key({ children }) {
 export default function App() {
   const { org } = useOrg();
   const router = useRouter();
-  const [choice] = useState(() =>
-    typeof window !== "undefined" ? localStorage.getItem("cookie-choice") : null,
-  );
+  const [choice] = useState(() => safeGetStorageItem("cookie-choice"));
   const [dialog, setDialog] = useState(false);
   const [analytics, setAnalytics] = useState(choice === "yes");
   const [saved, setSaved] = useState(choice === "yes");
@@ -122,7 +183,7 @@ export default function App() {
   const decide = (value) => {
     setSaved(value);
     setAnalytics(value);
-    localStorage.setItem("cookie-choice", value ? "yes" : "no");
+    safeSetStorageItem("cookie-choice", value ? "yes" : "no");
     setDialog(false);
   };
 
@@ -215,8 +276,9 @@ export default function App() {
                   key={link.label}
                   aria-label={`${link.label} ${org.nama}`}
                   href={link.href}
-                  dangerouslySetInnerHTML={{ __html: link.svg }}
-                />
+                >
+                  {link.icon}
+                </a>
               ))}
             </div>
             <div className="legal">

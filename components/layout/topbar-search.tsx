@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useDebounce } from "@/lib/use-debounce";
 import { donaturSeed } from "@/mocks/donatur";
 import { proyekSeed } from "@/mocks/proyek";
 
@@ -16,7 +17,8 @@ type Result = {
 export function TopbarSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
+  const debouncedQuery = useDebounce(query, 200);
+  const needle = debouncedQuery.trim().toLowerCase();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

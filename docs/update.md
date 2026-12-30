@@ -4,6 +4,12 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-12-30 — Frontend Standards (`docs/frontend-standards.md`), `useDebounce`, & Hapus `dangerouslySetInnerHTML`
+- Menambahkan dokumentasi standar engineering frontend di `docs/frontend-standards.md` dan menautkannya dari `docs/project-overview.md`.
+- Menambahkan hook `useDebounce` (`lib/use-debounce.ts`) dan menerapkannya pada pencarian global `TopbarSearch`.
+- Menghapus satu-satunya penggunaan `dangerouslySetInnerHTML` di `src/sections/closing-call-to-action-and/App.jsx` (diganti JSX `<svg>` bersih) sekaligus memigrasikan akses `localStorage` cookie ke `lib/storage.ts`.
+- File ditambah/diubah: `lib/use-debounce.ts` (baru), `docs/frontend-standards.md` (baru), `components/layout/topbar-search.tsx`, `src/sections/closing-call-to-action-and/App.jsx`, `docs/project-overview.md`, `docs/update.md`.
+
 ## 2026-12-30 — Runway Airplane Loader, Retro TV 404 Page, Apple Liquid Glass Toast, & Unduh PDF Kwitansi Donasi
 - Menambahkan komponen `RunwayLoader` (`components/ui/runway-loader.tsx`) bertenaga `framer-motion` dengan palet warna GN-OTA dan memasangnya pada `app/loading.tsx`.
 - Menambahkan komponen `RetroTvError` (`components/ui/retro-tv-error.tsx` + `retro-tv-error.css` scoped di `.retro-tv-root` dengan palet GN-OTA & dukungan `prefers-reduced-motion`) lalu memasangnya pada `app/not-found.tsx`.
