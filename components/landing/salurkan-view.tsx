@@ -58,6 +58,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { demoToday } from "@/lib/demo-date";
 import { formatRupiah, formatRupiahCompact, formatTanggal } from "@/lib/format";
+import { downloadDonationReceiptPdf } from "@/lib/receipt-pdf";
 import { fundClassMeta } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { logAudit } from "@/mocks/audit-store";
@@ -456,9 +457,11 @@ export function SalurkanView() {
                 </h1>
 
                 <p className="mt-3 max-w-[46ch] text-sm leading-[1.65] text-pretty text-neutral-600 sm:text-base">
-                  Kwitansi resmi tercetak otomatis di mesin cetak samping. Anda
-                  dapat menarik kertas ke bawah untuk menyobeknya sebagai bukti
-                  donasi.
+                  Kwitansi resmi tercetak otomatis di mesin cetak samping.{" "}
+                  <span className="font-semibold text-primary-900">
+                    Sobek kwitansi untuk mengunduh bukti donasi (PDF)
+                  </span>{" "}
+                  secara otomatis.
                 </p>
 
                 <div className="mt-6 space-y-3 rounded-[24px] border border-primary-100 bg-neutral-0 p-5 shadow-xs">
@@ -522,7 +525,10 @@ export function SalurkanView() {
               </div>
 
               {/* Right Interactive Thermal Receipt Printer */}
-              <div className="flex justify-center lg:col-span-6 lg:justify-end">
+              <div className="flex flex-col items-center gap-3 lg:col-span-6 lg:items-end">
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-neutral-0/65 px-3.5 py-1 text-xs font-medium text-primary-900 backdrop-blur-md">
+                  Tarik &amp; sobek kwitansi di bawah untuk mengunduh PDF bukti donasi
+                </p>
                 <ReceiptPrinter
                   theme="gnota"
                   autoPrint
@@ -549,16 +555,29 @@ export function SalurkanView() {
                     orderPrefix: "No.",
                     ready: "Siap",
                     printing: "Mencetak…",
-                    pullToTear: "Tarik sobek",
-                    thankYou: "Terima kasih",
+                    pullToTear: "Sobek untuk unduh PDF",
+                    thankYou: "PDF Terunduh",
                     printReceipt: "Cetak Kwitansi",
-                    tearOff: "Sobek Kwitansi",
+                    tearOff: "Sobek & Unduh PDF",
                     newReceipt: "Cetak Ulang",
                     none: "Tanpa",
                   }}
-                  onTear={() =>
-                    toast("Kwitansi berhasil disobek. Terima kasih!", "info")
-                  }
+                  onTear={() => {
+                    downloadDonationReceiptPdf({
+                      orgName: org.nama,
+                      orgShort: org.singkatan,
+                      code: paidSummary.code,
+                      dateLabel: paidSummary.dateLabel,
+                      donorName: paidSummary.donorName,
+                      programTitle: paidSummary.programTitle,
+                      channelBrand: paidSummary.channelBrand,
+                      nominal: paidSummary.nominal,
+                    });
+                    toast(
+                      `Bukti donasi ${paidSummary.code}.pdf berhasil diunduh. Terima kasih!`,
+                      "success",
+                    );
+                  }}
                 />
               </div>
             </div>

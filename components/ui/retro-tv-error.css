@@ -1,0 +1,507 @@
+.retro-tv-root.main_wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30em;
+  height: 24em;
+  max-width: 100%;
+  user-select: none;
+}
+
+.retro-tv-root .main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2em;
+  z-index: 2;
+}
+
+.retro-tv-root .antenna {
+  width: 5em;
+  height: 5em;
+  border-radius: 50%;
+  border: 2px solid #104470;
+  background-color: #286caf;
+  margin-bottom: -6em;
+  margin-left: 0;
+  z-index: -1;
+  position: relative;
+}
+
+.retro-tv-root .antenna_shadow {
+  position: absolute;
+  background-color: transparent;
+  width: 50px;
+  height: 56px;
+  margin-left: 1.68em;
+  border-radius: 45%;
+  transform: rotate(140deg);
+  border: 4px solid transparent;
+  box-shadow:
+    inset 0 16px #184c84,
+    inset 0 16px 1px 1px #184c84;
+}
+
+.retro-tv-root .antenna::after {
+  content: "";
+  position: absolute;
+  margin-top: -9.4em;
+  margin-left: 0.4em;
+  transform: rotate(-25deg);
+  width: 1em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: #5fb2e4;
+}
+
+.retro-tv-root .antenna::before {
+  content: "";
+  position: absolute;
+  margin-top: 0.2em;
+  margin-left: 1.25em;
+  transform: rotate(-20deg);
+  width: 1.5em;
+  height: 0.8em;
+  border-radius: 50%;
+  background-color: #5fb2e4;
+}
+
+.retro-tv-root .a1 {
+  position: relative;
+  top: -102%;
+  left: -130%;
+  width: 12em;
+  height: 5.5em;
+  border-radius: 50px;
+  background-image: linear-gradient(
+    #104470,
+    #104470,
+    #286caf,
+    #286caf,
+    #104470
+  );
+  transform: rotate(-29deg);
+  clip-path: polygon(50% 0%, 49% 100%, 52% 100%);
+}
+
+.retro-tv-root .a1d {
+  position: relative;
+  top: -211%;
+  left: -35%;
+  transform: rotate(45deg);
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  border: 2px solid #104470;
+  background-color: #f8c040;
+  z-index: 99;
+}
+
+.retro-tv-root .a2 {
+  position: relative;
+  top: -210%;
+  left: -10%;
+  width: 12em;
+  height: 4em;
+  border-radius: 50px;
+  background-color: #104470;
+  background-image: linear-gradient(
+    #104470,
+    #104470,
+    #286caf,
+    #286caf,
+    #104470
+  );
+  margin-right: 5em;
+  clip-path: polygon(
+    47% 0,
+    47% 0,
+    34% 34%,
+    54% 25%,
+    32% 100%,
+    29% 96%,
+    49% 32%,
+    30% 38%
+  );
+  transform: rotate(-8deg);
+}
+
+.retro-tv-root .a2d {
+  position: relative;
+  top: -294%;
+  left: 94%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  border: 2px solid #104470;
+  background-color: #f8c040;
+  z-index: 99;
+}
+
+.retro-tv-root .notfound_text {
+  background-color: #104470;
+  padding-left: 0.4em;
+  padding-right: 0.4em;
+  font-size: 0.72em;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  border-radius: 5px;
+  z-index: 10;
+  font-weight: 700;
+}
+
+.retro-tv-root .tv {
+  width: 17em;
+  height: 9em;
+  margin-top: 3em;
+  border-radius: 15px;
+  background-color: #184c84;
+  display: flex;
+  justify-content: center;
+  border: 2px solid #104470;
+  box-shadow: inset 0.2em 0.2em #5fb2e4;
+  position: relative;
+}
+
+.retro-tv-root .tv::after {
+  content: "";
+  position: absolute;
+  width: 17em;
+  height: 9em;
+  border-radius: 15px;
+  background:
+    repeating-radial-gradient(#184c84 0 0.0001%, #000000 0 0.0002%) 50% 0 /
+      2500px 2500px,
+    repeating-conic-gradient(#184c84 0 0.0001%, #000000 0 0.0002%) 60% 60% /
+      2500px 2500px;
+  background-blend-mode: difference;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.retro-tv-root .curve_svg {
+  position: absolute;
+  margin-top: 0.25em;
+  margin-left: -0.25em;
+  height: 12px;
+  width: 12px;
+  fill: #104470;
+}
+
+.retro-tv-root .display_div {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  border-radius: 15px;
+  box-shadow: 3.5px 3.5px 0 #5fb2e4;
+}
+
+.retro-tv-root .screen_out {
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+}
+
+.retro-tv-root .screen_out1 {
+  width: 11em;
+  height: 7.75em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.retro-tv-root .screen {
+  width: 13em;
+  height: 7.85em;
+  border: 2px solid #104470;
+  background:
+    repeating-radial-gradient(#0d253f 0 0.0001%, #eff7fc 0 0.0002%) 50% 0 /
+      2500px 2500px,
+    repeating-conic-gradient(#0d253f 0 0.0001%, #eff7fc 0 0.0002%) 60% 60% /
+      2500px 2500px;
+  background-blend-mode: difference;
+  animation: retro-tv-static 0.2s infinite alternate;
+  border-radius: 10px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #104470;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.retro-tv-root .screenM {
+  width: 13em;
+  height: 7.85em;
+  position: relative;
+  background: linear-gradient(
+    to right,
+    #104470 0%,
+    #104470 20%,
+    #286caf 20%,
+    #286caf 40%,
+    #5fb2e4 40%,
+    #5fb2e4 60%,
+    #f8c040 60%,
+    #f8c040 80%,
+    #1e7e4a 80%,
+    #1e7e4a 100%
+  );
+  border-radius: 10px;
+  border: 2px solid #104470;
+  z-index: 9;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+@keyframes retro-tv-static {
+  100% {
+    background-position:
+      50% 0,
+      60% 50%;
+  }
+}
+
+.retro-tv-root .lines {
+  display: flex;
+  column-gap: 0.1em;
+  align-self: flex-end;
+}
+
+.retro-tv-root .line1,
+.retro-tv-root .line3 {
+  width: 2px;
+  height: 0.5em;
+  background-color: #104470;
+  border-radius: 25px 25px 0 0;
+  margin-top: 0.5em;
+}
+
+.retro-tv-root .line2 {
+  flex-grow: 1;
+  width: 2px;
+  height: 1em;
+  background-color: #104470;
+  border-radius: 25px 25px 0 0;
+}
+
+.retro-tv-root .buttons_div {
+  width: 4.25em;
+  align-self: center;
+  height: 8em;
+  background-color: #eff7fc;
+  border: 2px solid #104470;
+  padding: 0.6em;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  row-gap: 0.75em;
+  box-shadow: 3px 3px 0 #5fb2e4;
+}
+
+.retro-tv-root .b1 {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background-color: #286caf;
+  border: 2px solid #104470;
+  box-shadow:
+    inset 2px 2px 1px #5fb2e4,
+    -2px 0 #184c84,
+    -2px 0 0 1px #104470;
+  position: relative;
+}
+
+.retro-tv-root .b1::before {
+  content: "";
+  position: absolute;
+  margin-top: 1em;
+  margin-left: 0.5em;
+  transform: rotate(47deg);
+  border-radius: 5px;
+  width: 0.1em;
+  height: 0.4em;
+  background-color: #104470;
+}
+
+.retro-tv-root .b1::after {
+  content: "";
+  position: absolute;
+  margin-top: 0.9em;
+  margin-left: 0.8em;
+  transform: rotate(47deg);
+  border-radius: 5px;
+  width: 0.1em;
+  height: 0.55em;
+  background-color: #104470;
+}
+
+.retro-tv-root .b1 div {
+  content: "";
+  position: absolute;
+  margin-top: -0.1em;
+  margin-left: 0.65em;
+  transform: rotate(45deg);
+  width: 0.15em;
+  height: 1.5em;
+  background-color: #104470;
+}
+
+.retro-tv-root .b2 {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background-color: #f8c040;
+  border: 2px solid #104470;
+  box-shadow:
+    inset 2px 2px 1px #fde39c,
+    -2px 0 #c9921e,
+    -2px 0 0 1px #104470;
+  position: relative;
+}
+
+.retro-tv-root .b2::before {
+  content: "";
+  position: absolute;
+  margin-top: 1.05em;
+  margin-left: 0.8em;
+  transform: rotate(-45deg);
+  border-radius: 5px;
+  width: 0.15em;
+  height: 0.4em;
+  background-color: #104470;
+}
+
+.retro-tv-root .b2::after {
+  content: "";
+  position: absolute;
+  margin-top: -0.1em;
+  margin-left: 0.65em;
+  transform: rotate(-45deg);
+  width: 0.15em;
+  height: 1.5em;
+  background-color: #104470;
+}
+
+.retro-tv-root .speakers {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5em;
+}
+
+.retro-tv-root .speakers .g1 {
+  display: flex;
+  column-gap: 0.25em;
+}
+
+.retro-tv-root .speakers .g1 .g11,
+.retro-tv-root .speakers .g1 .g12,
+.retro-tv-root .speakers .g1 .g13 {
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background-color: #286caf;
+  border: 2px solid #104470;
+  box-shadow: inset 1.25px 1.25px 1px #5fb2e4;
+}
+
+.retro-tv-root .speakers .g {
+  width: auto;
+  height: 2px;
+  background-color: #104470;
+}
+
+.retro-tv-root .bottom {
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8.7em;
+}
+
+.retro-tv-root .base1 {
+  height: 1em;
+  width: 2em;
+  border: 2px solid #104470;
+  background-color: #184c84;
+  margin-top: -0.15em;
+  z-index: -1;
+}
+
+.retro-tv-root .base2 {
+  height: 1em;
+  width: 2em;
+  border: 2px solid #104470;
+  background-color: #184c84;
+  margin-top: -0.15em;
+  z-index: -1;
+}
+
+.retro-tv-root .base3 {
+  position: absolute;
+  height: 0.15em;
+  width: 17.5em;
+  background-color: #104470;
+  margin-top: 0.8em;
+}
+
+.retro-tv-root .text_404 {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  column-gap: 6em;
+  z-index: 1;
+  margin-bottom: 1.5em;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.14;
+  color: #104470;
+  pointer-events: none;
+}
+
+.retro-tv-root .text_4041,
+.retro-tv-root .text_4042,
+.retro-tv-root .text_4043 {
+  transform: scaleY(18) scaleX(7);
+  font-weight: 800;
+}
+
+@media only screen and (max-width: 495px) {
+  .retro-tv-root .text_404 {
+    column-gap: 4em;
+  }
+}
+
+@media only screen and (max-width: 395px) {
+  .retro-tv-root .text_404 {
+    column-gap: 3em;
+  }
+  .retro-tv-root .text_4041,
+  .retro-tv-root .text_4042,
+  .retro-tv-root .text_4043 {
+    transform: scaleY(12) scaleX(4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-tv-root .screen {
+    display: none;
+  }
+  .retro-tv-root .screenM {
+    display: flex;
+  }
+}

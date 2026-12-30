@@ -51,6 +51,7 @@ const toneConfig: Record<
     defaultDuration: number;
     icon: typeof Info;
     iconTile: string;
+    glow: string;
     border: string;
     progressBar: string;
     assertive: boolean;
@@ -60,36 +61,44 @@ const toneConfig: Record<
     defaultTitle: "Berhasil",
     defaultDuration: 4000,
     icon: CheckCircle2,
-    iconTile: "bg-success/10 text-success",
-    border: "border-success/25",
-    progressBar: "bg-success",
+    iconTile:
+      "bg-success/15 text-success ring-1 ring-success/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
+    glow: "from-success/14 via-success/4 to-transparent",
+    border: "border-white/70 ring-1 ring-success/20",
+    progressBar: "bg-gradient-to-r from-success/80 to-success",
     assertive: false,
   },
   info: {
     defaultTitle: "Informasi",
     defaultDuration: 4200,
     icon: Info,
-    iconTile: "bg-sky-100 text-primary-700",
-    border: "border-sky-200",
-    progressBar: "bg-primary-500",
+    iconTile:
+      "bg-sky-400/20 text-primary-700 ring-1 ring-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
+    glow: "from-sky-400/18 via-primary-500/5 to-transparent",
+    border: "border-white/75 ring-1 ring-sky-400/25",
+    progressBar: "bg-gradient-to-r from-primary-500 to-sky-400",
     assertive: false,
   },
   warning: {
     defaultTitle: "Perhatian",
     defaultDuration: 5500,
     icon: AlertTriangle,
-    iconTile: "bg-warning/10 text-warning",
-    border: "border-warning/30",
-    progressBar: "bg-warning",
+    iconTile:
+      "bg-warning/15 text-warning ring-1 ring-warning/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
+    glow: "from-warning/16 via-accent-400/6 to-transparent",
+    border: "border-white/70 ring-1 ring-warning/25",
+    progressBar: "bg-gradient-to-r from-warning to-accent-400",
     assertive: true,
   },
   danger: {
     defaultTitle: "Gagal",
     defaultDuration: 5500,
     icon: XCircle,
-    iconTile: "bg-danger/10 text-danger",
-    border: "border-danger/30",
-    progressBar: "bg-danger",
+    iconTile:
+      "bg-danger/15 text-danger ring-1 ring-danger/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
+    glow: "from-danger/15 via-danger/4 to-transparent",
+    border: "border-white/70 ring-1 ring-danger/20",
+    progressBar: "bg-gradient-to-r from-danger/85 to-danger",
     assertive: true,
   },
 };
@@ -164,26 +173,40 @@ function ToastCard({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cn(
-        "pointer-events-auto relative w-full overflow-hidden rounded-2xl border bg-neutral-0 shadow-lg sm:w-[380px]",
+        "pointer-events-auto relative w-full overflow-hidden rounded-[22px] border bg-neutral-0/68 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_14px_38px_-12px_rgba(16,68,112,0.22),0_4px_14px_-4px_rgba(16,68,112,0.1),inset_0_1px_0_rgba(255,255,255,0.88)] sm:w-[388px]",
         config.border,
         exiting ? "toast-exit" : "toast-enter",
       )}
     >
-      <div className="flex items-start gap-3 px-4 py-3.5">
+      {/* Apple Liquid Glass top specular highlight */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/95 to-transparent"
+      />
+      {/* Subtle ambient tint refraction */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 bg-gradient-to-br opacity-90",
+          config.glow,
+        )}
+      />
+
+      <div className="relative flex items-start gap-3 px-4 py-3.5">
         <span
           className={cn(
-            "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl",
+            "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full backdrop-blur-md",
             config.iconTile,
           )}
         >
-          <Icon className="size-4" aria-hidden />
+          <Icon className="size-[18px]" aria-hidden />
         </span>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="font-heading text-xs font-semibold text-primary-900">
+          <p className="font-heading text-xs font-semibold tracking-tight text-primary-900">
             {item.title}
           </p>
-          <p className="mt-0.5 text-sm leading-snug text-pretty text-neutral-800">
+          <p className="mt-0.5 text-sm leading-snug text-pretty text-primary-900/85">
             {item.message}
           </p>
         </div>
@@ -191,7 +214,7 @@ function ToastCard({
         <button
           type="button"
           onClick={triggerDismiss}
-          className="-mr-1 -mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          className="-mr-1 -mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-0/45 text-primary-900/60 ring-1 ring-white/60 backdrop-blur-md transition-colors hover:bg-neutral-0/80 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           aria-label="Tutup notifikasi"
         >
           <X className="size-4" aria-hidden />
@@ -200,11 +223,11 @@ function ToastCard({
 
       <div
         aria-hidden
-        className="h-0.5 w-full bg-neutral-100"
+        className="relative mx-4 mb-2 h-[3px] overflow-hidden rounded-full bg-primary-900/8"
       >
         <div
           className={cn(
-            "toast-progress-bar h-full w-full opacity-75",
+            "toast-progress-bar h-full w-full rounded-full opacity-90",
             config.progressBar,
           )}
           style={{

@@ -1311,30 +1311,30 @@ export function CreditShop({
 
             {(phase === "ready" || phase === "paying") && (
               <div className="cs-in flex flex-1 flex-col">
-                <div className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--serif)" }}>
+                <div className="text-[24px] font-semibold leading-tight" style={{ fontFamily: "var(--serif)" }}>
                   {copy?.checkoutHeading ?? "Konfirmasi Donasi"}
                 </div>
-                <div className="mt-4 rounded-2xl border p-3.5" style={{ borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}>
+                <div className="mt-3 rounded-2xl border p-3" style={{ borderColor: "var(--glass-bd)", background: "var(--glass2)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)" }}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-[13px] font-semibold">{pack.name}</span>
                     <span className="shrink-0 text-[13px] font-semibold tabular-nums">{fmtPrice(pack.price)}</span>
                   </div>
-                  <div className="mt-1 flex justify-between text-[10.5px] uppercase tracking-[0.06em]" style={{ ...mono, color: "var(--ink3)" }}>
+                  <div className="mt-0.5 flex justify-between text-[10px] uppercase tracking-[0.06em]" style={{ ...mono, color: "var(--ink3)" }}>
                     <span>{copy?.courierFeeLabel ?? "Biaya platform"}</span>
                     <span>{copy?.courierFeeValue ?? "Rp0 (Gratis)"}</span>
                   </div>
-                  <div className="mt-3 flex items-baseline justify-between border-t-[1.5px] pt-2" style={{ borderColor: "var(--ink)" }}>
+                  <div className="mt-2.5 flex items-baseline justify-between border-t-[1.5px] pt-2" style={{ borderColor: "var(--ink)" }}>
                     <span className="text-[11px] font-bold uppercase tracking-[0.1em]" style={mono}>
                       Total
                     </span>
-                    <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em]">{fmtPrice(pack.price)}</span>
+                    <span className="text-[19px] font-semibold tabular-nums tracking-[-0.02em]">{fmtPrice(pack.price)}</span>
                   </div>
                 </div>
 
-                <div className="mt-4 text-[10.5px] font-bold uppercase tracking-[0.12em]" style={mono}>
+                <div className="mt-3 text-[10px] font-bold uppercase tracking-[0.12em]" style={mono}>
                   {copy?.payWithLabel ?? "Kanal Pembayaran"}
                 </div>
-                <div className="mt-2 flex flex-col gap-2">
+                <div className="mt-1.5 flex max-h-[172px] flex-col gap-1.5 overflow-y-auto pr-0.5">
                   {cards.map((c) => {
                     const on = c.id === cardId;
                     return (
@@ -1344,18 +1344,18 @@ export function CreditShop({
                         disabled={phase === "paying"}
                         onClick={() => setCardId(c.id)}
                         aria-pressed={on}
-                        className="flex items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left outline-none focus-visible:ring-2"
+                        className="flex items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2"
                         style={{
                           borderColor: on ? "var(--ink)" : "var(--glass-bd)",
                           background: on ? "var(--glass-strong)" : "var(--glass)",
-                          boxShadow: on ? "3px 3px 0 var(--ink)" : undefined,
+                          boxShadow: on ? "2px 2px 0 var(--ink)" : undefined,
                         }}
                       >
-                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-[1.5px]" style={{ borderColor: "var(--ink)" }}>
-                          {on && <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--or)" }} />}
+                        <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border-[1.5px]" style={{ borderColor: "var(--ink)" }}>
+                          {on && <span className="h-2 w-2 rounded-full" style={{ background: "var(--or)" }} />}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{c.brand}</span>
-                        <span className="shrink-0 text-[11.5px] tabular-nums" style={mono}>
+                        <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">{c.brand}</span>
+                        <span className="shrink-0 text-[11px] tabular-nums" style={mono}>
                           •••• {c.last4}
                         </span>
                       </button>
@@ -1367,12 +1367,12 @@ export function CreditShop({
                     {err}
                   </div>
                 )}
-                <div className="mt-auto flex flex-col gap-2 pt-4">
+                <div className="sticky bottom-0 z-10 -mx-1 mt-auto flex flex-col gap-1.5 bg-gradient-to-t from-white/95 via-white/85 to-transparent px-1 pt-3 pb-0.5 backdrop-blur-[2px]">
                   <button
                     type="button"
                     onClick={pay}
                     disabled={phase === "paying"}
-                    className="cs-btn flex h-12 w-full items-center justify-between rounded-full px-5 text-[12.5px] font-bold uppercase tracking-[0.08em] outline-none focus-visible:ring-2"
+                    className="cs-btn flex h-11 w-full items-center justify-between rounded-full px-5 text-[12px] font-bold uppercase tracking-[0.08em] outline-none focus-visible:ring-2"
                     style={{ ...mono, background: "var(--or)", color: "#ffffff" }}
                   >
                     <span>{phase === "paying" ? (copy?.authorisingLabel ?? "Memverifikasi…") : (copy?.payNowLabel ?? "Konfirmasi Bayar")}</span>
@@ -1382,7 +1382,7 @@ export function CreditShop({
                     type="button"
                     onClick={reset}
                     disabled={phase === "paying"}
-                    className="h-8 text-[11px] uppercase tracking-[0.1em] underline-offset-4 hover:underline disabled:opacity-40"
+                    className="h-7 text-[10.5px] uppercase tracking-[0.1em] underline-offset-4 hover:underline disabled:opacity-40"
                     style={{ ...mono, color: "var(--ink2)" }}
                   >
                     {copy?.cancelLabel ?? "Ubah rincian donasi"}

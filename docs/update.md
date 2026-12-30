@@ -4,6 +4,14 @@ Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENT
 
 ---
 
+## 2026-12-30 — Runway Airplane Loader, Retro TV 404 Page, Apple Liquid Glass Toast, & Unduh PDF Kwitansi Donasi
+- Menambahkan komponen `RunwayLoader` (`components/ui/runway-loader.tsx`) bertenaga `framer-motion` dengan palet warna GN-OTA dan memasangnya pada `app/loading.tsx`.
+- Menambahkan komponen `RetroTvError` (`components/ui/retro-tv-error.tsx` + `retro-tv-error.css` scoped di `.retro-tv-root` dengan palet GN-OTA & dukungan `prefers-reduced-motion`) lalu memasangnya pada `app/not-found.tsx`.
+- Mengubah UI notifikasi toast (`components/ui/toast.tsx`) ke gaya **Apple Liquid Glass**: permukaan kaca translucent (`bg-neutral-0/68` + `backdrop-blur-2xl backdrop-saturate-150`), garis kilau spekular atas, refraksi warna halus per status, orb ikon kaca melingkar, tombol tutup kaca, serta progress bar melengkung.
+- Menambahkan generator PDF bukti donasi resmi tanpa dependensi eksternal (`lib/receipt-pdf.ts`) dan menghubungkannya ke aksi sobek kwitansi (`onTear`) pada `ReceiptPrinter` di `/salurkan` sehingga menyobek kwitansi otomatis mengunduh `Bukti-Donasi-<KODE>.pdf`.
+- Memperbaiki UX slip pembayaran `CreditShop` (`components/ui/credit-shop.tsx`): merapatkan daftar kanal transfer (`max-h-[172px]` scrollable) dan membuat tombol CTA **Konfirmasi Bayar** sticky di bagian bawah agar langsung terlihat tanpa perlu scroll.
+- File ditambah/diubah: `components/ui/runway-loader.tsx` (baru), `components/ui/retro-tv-error.{tsx,css}` (baru), `components/ui/toast.tsx`, `components/ui/credit-shop.tsx`, `lib/receipt-pdf.ts` (baru), `components/landing/salurkan-view.tsx`, `app/loading.tsx`, `app/not-found.tsx`, `docs/update.md`.
+
 ## 2026-12-30 — Peningkatan Reliability, Usability, & Performance (Error/Loading Boundary, Safe Storage, Lazy-Loading)
 - **Reliability & Usability (Error & Loading Boundary):** Menambahkan `app/error.tsx`, `app/global-error.tsx`, `app/loading.tsx`, `app/(dashboard)/error.tsx`, dan `app/(dashboard)/loading.tsx` dengan desain token GN-OTA dan pesan Bahasa Indonesia agar aplikasi tetap stabil serta memiliki fallback pemulihan dan skeleton transisi.
 - **Resilient API Client (`lib/api-client.ts`):** Menyiapkan `apiFetch` dan `ApiError` dengan timeout (`AbortController`), auto-retry (exponential backoff untuk error jaringan/5xx), serta pesan error Bahasa Indonesia terstruktur sebagai fondasi integrasi backend Laravel `/api/v1`.
