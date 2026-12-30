@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
@@ -500,8 +501,7 @@ export function DishOrbitCarousel({
         <style>
           {(fontSrc ? "@font-face{font-family:" + FONT + ";src:url(" + fontSrc + ") format('woff2');font-weight:100 900;font-display:swap}" : "") + CSS}
         </style>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {backdrop ? <img className="dsh-bd" src={backdrop} alt="" width={1200} height={900} /> : null}
+        {backdrop ? <Image className="dsh-bd" src={backdrop} alt="" width={1200} height={900} /> : null}
         {backdrop ? <div className="dsh-dim" /> : null}
         {backdrop ? <div className="dsh-wash" /> : null}
 
@@ -529,8 +529,7 @@ export function DishOrbitCarousel({
           <div className="dsh-plates" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}>
             {dishes.map((d, i) => (
               <div key={i} ref={(el) => { orbits.current[i] = el }} className="dsh-orbit" aria-hidden={i !== index}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} draggable={false} />
+                <Image src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} draggable={false} />
               </div>
             ))}
           </div>
@@ -600,8 +599,7 @@ export function DishOrbitCarousel({
                 {dishes.map((d, i) => (
                   <div key={i} className="dsh-th">
                     <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={d.image} alt="" width={56} height={56} draggable={false} />
+                      <Image src={d.image} alt="" width={56} height={56} draggable={false} />
                       <span>{d.label ?? d.title + " " + d.subtitle}</span>
                     </button>
                   </div>

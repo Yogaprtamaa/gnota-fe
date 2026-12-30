@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -26,12 +27,31 @@ import {
   NOMINAL_PRESETS,
 } from "@/components/landing/impact-copy";
 import { useOrg } from "@/components/layout/org-context";
-import {
-  CreditShop,
-  type CreditPack,
-  type SavedCard,
-} from "@/components/ui/credit-shop";
-import { ReceiptPrinter } from "@/components/ui/receipt-printer";
+import type { CreditPack, SavedCard } from "@/components/ui/credit-shop";
+const CreditShop = dynamic(
+  () => import("@/components/ui/credit-shop").then((mod) => mod.CreditShop),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-neutral-100 bg-neutral-0/60 p-8 text-sm text-neutral-600 backdrop-blur-md">
+        Memuat ruang checkout interaktif...
+      </div>
+    ),
+  },
+);
+
+const ReceiptPrinter = dynamic(
+  () =>
+    import("@/components/ui/receipt-printer").then((mod) => mod.ReceiptPrinter),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-neutral-100 bg-neutral-0/60 p-8 text-sm text-neutral-600 backdrop-blur-md">
+        Menyiapkan mesin cetak kwitansi...
+      </div>
+    ),
+  },
+);
 import LineWaves from "@/components/LineWaves";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

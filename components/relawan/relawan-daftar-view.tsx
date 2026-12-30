@@ -10,6 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
+import {
+  safeGetStorageItem,
+  safeParseJson,
+  safeSetStorageItem,
+} from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 interface LowonganPublik {
@@ -78,12 +83,7 @@ function subscribeStorage(callback: () => void) {
 }
 
 function getStoredLowonganRaw() {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(STORAGE_LOWONGAN_KEY);
-  } catch {
-    return null;
-  }
+  return safeGetStorageItem(STORAGE_LOWONGAN_KEY);
 }
 
 /** Faint isometric cube pattern matching the clean architectural backdrop reference */
@@ -227,18 +227,14 @@ export function RelawanDaftarView() {
       status: "Menunggu",
     };
 
-    try {
-      const rawPelamar = localStorage.getItem(STORAGE_PELAMAR_KEY);
-      const daftarLama: PelamarPublik[] = rawPelamar
-        ? JSON.parse(rawPelamar)
-        : [];
-      localStorage.setItem(
-        STORAGE_PELAMAR_KEY,
-        JSON.stringify([pelamarBaru, ...daftarLama]),
-      );
-    } catch {
-      // Abaikan error penyimpanan lokal
-    }
+    const daftarLama =
+      safeParseJson<PelamarPublik[]>(
+        safeGetStorageItem(STORAGE_PELAMAR_KEY),
+      ) ?? [];
+    safeSetStorageItem(
+      STORAGE_PELAMAR_KEY,
+      JSON.stringify([pelamarBaru, ...daftarLama]),
+    );
 
     setErrors({});
     setSubmittedRecord(pelamarBaru);

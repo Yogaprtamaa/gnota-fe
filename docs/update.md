@@ -3,6 +3,15 @@
 Riwayat pekerjaan. Entri terbaru di paling atas. Aturan penulisan ada di [`AGENTS.md`](../AGENTS.md).
 
 ---
+
+## 2026-12-30 — Peningkatan Reliability, Usability, & Performance (Error/Loading Boundary, Safe Storage, Lazy-Loading)
+- **Reliability & Usability (Error & Loading Boundary):** Menambahkan `app/error.tsx`, `app/global-error.tsx`, `app/loading.tsx`, `app/(dashboard)/error.tsx`, dan `app/(dashboard)/loading.tsx` dengan desain token GN-OTA dan pesan Bahasa Indonesia agar aplikasi tetap stabil serta memiliki fallback pemulihan dan skeleton transisi.
+- **Resilient API Client (`lib/api-client.ts`):** Menyiapkan `apiFetch` dan `ApiError` dengan timeout (`AbortController`), auto-retry (exponential backoff untuk error jaringan/5xx), serta pesan error Bahasa Indonesia terstruktur sebagai fondasi integrasi backend Laravel `/api/v1`.
+- **Safe `localStorage` Helper (`lib/storage.ts`):** Membuat utilitas `safeGetStorageItem`, `safeSetStorageItem`, `safeRemoveStorageItem`, dan `safeParseJson` untuk mencegah crash akibat private mode, quota exceeded, atau JSON corrupt, lalu menerapkannya di `auth-context.tsx`, `org-context.tsx`, dan `relawan-daftar-view.tsx`.
+- **Performance (Code-Splitting & Image Optimization):** Memindahkan komponen berat non-above-the-fold (`CreditShop` & `ReceiptPrinter` di `/salurkan`, serta `TentangEditorial`, `ProgramFanDeck`, dan `DonationNotebookCta` di `/`) ke `next/dynamic` (`ssr: false`), serta mengganti tag `<img>` mentah di `dish-orbit-carousel.tsx` ke `next/image`.
+- **Code Quality & Maintainability (Modularisasi & Dependency Injection):** Memecah 7 sub-komponen modal & form dari `proyek-detail-view.tsx` ke `proyek-detail-modals.tsx` (~830 baris), mengekstrak `AlokasiModal` dari `keuangan-view.tsx` ke `alokasi-modal.tsx` (~285 baris), serta menambahkan lapisan Dependency Injection `lib/repositories.ts` (`getRepositories`/`setRepositories`) agar migrasi ke API Laravel cukup menukar 1 layer.
+- File ditambah/diubah: `app/{error,global-error,loading}.tsx` (baru), `app/(dashboard)/{error,loading}.tsx` (baru), `lib/{storage,api-client,repositories}.ts` (baru), `components/proyek/proyek-detail-modals.tsx` (baru), `components/proyek/proyek-detail-view.tsx`, `components/keuangan/alokasi-modal.tsx` (baru), `components/keuangan/keuangan-view.tsx`, `components/ui/dish-orbit-carousel.tsx`, `components/layout/{auth-context,org-context}.tsx`, `components/relawan/relawan-daftar-view.tsx`, `components/landing/{salurkan-view,landing-view}.tsx`, `docs/update.md`.
+
 ## 2026-12-30 — Drawer Detail Interaktif (Relawan & Donatur), UI Primitives, Pembaruan Login & Verifikasi Build
 
 ### Added

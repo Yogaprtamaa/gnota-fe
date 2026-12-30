@@ -11,6 +11,11 @@ import {
   ORG_PRESETS,
   type OrgProfile,
 } from "@/lib/org-config";
+import {
+  safeGetStorageItem,
+  safeParseJson,
+  safeSetStorageItem,
+} from "@/lib/storage";
 
 const STORAGE_KEY = "yayasan_org_profile";
 
@@ -33,21 +38,17 @@ function subscribe(listener: () => void) {
 
 function getSnapshot(): OrgProfile {
   if (typeof window === "undefined") return DEFAULT_ORG_PROFILE;
-  const raw = window.localStorage.getItem(STORAGE_KEY);
+  const raw = safeGetStorageItem(STORAGE_KEY);
   if (raw === cachedRaw) return cachedOrg;
   cachedRaw = raw;
   if (!raw) {
     cachedOrg = DEFAULT_ORG_PROFILE;
     return cachedOrg;
   }
-  try {
-    const parsed = JSON.parse(raw) as Partial<OrgProfile>;
-    if (parsed.nama && parsed.singkatan) {
-      cachedOrg = { ...DEFAULT_ORG_PROFILE, ...parsed };
-      return cachedOrg;
-    }
-  } catch {
-    // ignore corrupted data
+  const parsed = safeParseJson<Partial<OrgProfile>>(raw);
+  if (parsed?.nama && parsed?.singkatan) {
+    cachedOrg = { ...DEFAULT_ORG_PROFILE, ...parsed };
+    return cachedOrg;
   }
   cachedOrg = DEFAULT_ORG_PROFILE;
   return cachedOrg;
@@ -61,9 +62,7 @@ function writeOrg(next: OrgProfile) {
   const serialized = JSON.stringify(next);
   cachedRaw = serialized;
   cachedOrg = next;
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(STORAGE_KEY, serialized);
-  }
+  safeSetStorageItem(STORAGE_KEY, serialized);
   listeners.forEach((listener) => listener());
 }
 

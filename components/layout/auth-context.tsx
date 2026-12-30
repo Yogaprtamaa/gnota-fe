@@ -7,6 +7,12 @@ import {
   type ReactNode,
 } from "react";
 import type { Role } from "@/types/domain";
+import {
+  safeGetStorageItem,
+  safeParseJson,
+  safeRemoveStorageItem,
+  safeSetStorageItem,
+} from "@/lib/storage";
 
 const STORAGE_KEY = "gnota_user";
 
@@ -49,25 +55,22 @@ function subscribe(listener: () => void) {
 
 function getSnapshot(): AuthSnapshot {
   if (typeof window === "undefined") return SERVER_SNAPSHOT;
-  const raw = window.localStorage.getItem(STORAGE_KEY);
+  const raw = safeGetStorageItem(STORAGE_KEY);
   if (raw === cachedRaw) return cachedSnapshot;
   cachedRaw = raw;
   if (!raw) {
     cachedSnapshot = { user: null, hydrated: true };
     return cachedSnapshot;
   }
-  try {
-    const parsed = JSON.parse(raw) as { email?: string; role?: string };
-    if (parsed.email) {
-      cachedSnapshot = {
-        user: { email: parsed.email, role: normalizeRole(parsed.role) },
-        hydrated: true,
-      };
-      return cachedSnapshot;
-    }
-  } catch {
-    window.localStorage.removeItem(STORAGE_KEY);
+  const parsed = safeParseJson<{ email?: string; role?: string }>(raw);
+  if (parsed?.email) {
+    cachedSnapshot = {
+      user: { email: parsed.email, role: normalizeRole(parsed.role) },
+      hydrated: true,
+    };
+    return cachedSnapshot;
   }
+  safeRemoveStorageItem(STORAGE_KEY);
   cachedSnapshot = { user: null, hydrated: true };
   return cachedSnapshot;
 }
@@ -101,18 +104,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const serialized = JSON.stringify(userData);
     cachedRaw = serialized;
     cachedSnapshot = { user: userData, hydrated: true };
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, serialized);
-    }
+    safeSetStorageItem(STORAGE_KEY, serialized);
     notify();
   };
 
   const logout = () => {
     cachedRaw = null;
     cachedSnapshot = { user: null, hydrated: true };
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
+    safeRemoveStorageItem(STORAGE_KEY);
     notify();
   };
 

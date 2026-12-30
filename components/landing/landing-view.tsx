@@ -1,19 +1,39 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import { ClosingFooter } from "@/components/landing/closing-footer";
 import { DonationJourney3D } from "@/components/landing/donation-journey-3d";
-import { DonationNotebookCta } from "@/components/landing/donation-notebook-cta";
 import LineWaves from "@/components/LineWaves";
 import { LandingExtras } from "@/components/landing/landing-extras";
 import { OrbitHero } from "@/components/landing/orbit-hero";
-import { ProgramFanDeck } from "@/components/landing/program-fan-deck";
 import { ProgramOrbitShowcase } from "@/components/landing/program-orbit-showcase";
-import { TentangEditorial } from "@/components/landing/tentang-editorial";
+
+const DonationNotebookCta = dynamic(
+  () =>
+    import("@/components/landing/donation-notebook-cta").then(
+      (mod) => mod.DonationNotebookCta,
+    ),
+  { ssr: false },
+);
+const ProgramFanDeck = dynamic(
+  () =>
+    import("@/components/landing/program-fan-deck").then(
+      (mod) => mod.ProgramFanDeck,
+    ),
+  { ssr: false },
+);
+const TentangEditorial = dynamic(
+  () =>
+    import("@/components/landing/tentang-editorial").then(
+      (mod) => mod.TentangEditorial,
+    ),
+  { ssr: false },
+);
 import { useOrg } from "@/components/layout/org-context";
 import { formatRupiahCompact } from "@/lib/format";
 import { ringkasanDana } from "@/lib/keuangan";
